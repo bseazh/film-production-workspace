@@ -436,9 +436,21 @@ function sortBySubsceneThenJiChang(rs) {
   });
 }
 
+function sortSceneGroupRows(rs, customOrderIds) {
+  const baseSorted = sortBySubsceneThenJiChang(rs);
+  if (!Array.isArray(customOrderIds) || customOrderIds.length === 0) return baseSorted;
+  const idxMap = new Map(customOrderIds.map((id, i) => [id, i]));
+  return [...baseSorted].sort((a, b) => {
+    const ia = idxMap.has(a.id) ? idxMap.get(a.id) : Infinity;
+    const ib = idxMap.has(b.id) ? idxMap.get(b.id) : Infinity;
+    if (ia !== ib) return ia - ib;
+    return 0;
+  });
+}
+
 // Derive: rows grouped by 场景, respecting sceneGroups structure.
 // Returns groups with extra field: superGroupId (which big-group this scene belongs to).
-function groupByScene(rows, sceneGroups) {
+function groupByScene(rows, sceneGroups, sceneRowOrder = null) {
   const sceneOrder = flattenSceneOrder(sceneGroups);
   // Build scene → superGroupId map
   const sceneToGroup = new Map();
@@ -463,7 +475,7 @@ function groupByScene(rows, sceneGroups) {
   }
   const groups = [...map.entries()].map(([key, rs]) => ({
     key,
-    rows: sortBySubsceneThenJiChang(rs),
+    rows: sortSceneGroupRows(rs, sceneRowOrder && sceneRowOrder[key]),
     pagesInt: sumPages(rs),
     isOS: false,
     isDiscarded: false,
@@ -884,6 +896,29 @@ function reducer(state, action) {
       const [moved] = nextRows.splice(fromIdx, 1);
       nextRows.splice(toIdx, 0, moved);
       return { ...next, master: { ...next.master, rows: nextRows } };
+    }
+    case "REORDER_SCENE_ROW": {
+      const { sceneKey, fromId, targetId, orderedIds } = action;
+      if (!sceneKey || !fromId || !targetId || fromId === targetId) return state;
+      const base = Array.isArray(orderedIds) && orderedIds.length > 0
+        ? [...orderedIds]
+        : [...((state.master.sceneRowOrder || {})[sceneKey] || [])];
+      const fromIdx = base.indexOf(fromId);
+      const toIdx = base.indexOf(targetId);
+      if (fromIdx < 0 || toIdx < 0) return state;
+      const next = pushUndo(state);
+      base.splice(fromIdx, 1);
+      base.splice(toIdx, 0, fromId);
+      const sceneRowOrder = { ...(next.master.sceneRowOrder || {}), [sceneKey]: base };
+      return { ...next, master: { ...next.master, sceneRowOrder } };
+    }
+    case "RESET_SCENE_ROW_ORDER": {
+      const { sceneKey } = action;
+      if (!sceneKey || !(state.master.sceneRowOrder && state.master.sceneRowOrder[sceneKey])) return state;
+      const next = pushUndo(state);
+      const sceneRowOrder = { ...(next.master.sceneRowOrder || {}) };
+      delete sceneRowOrder[sceneKey];
+      return { ...next, master: { ...next.master, sceneRowOrder } };
     }
     case "INSERT_SCENE_INTO_GROUP": {
       // BigPlan right-click: create a new master row AND insert into a group at pos.

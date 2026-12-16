@@ -194,7 +194,11 @@ function App() {
   }, [state.master.rows, profile]);
   const byScenePool = useMemo(() => {
     if (!profile) return { rows: [], cols: [], groupOf: () => "" };
-    const groups = groupByScene(state.master.rows, state.master.sceneOrder || []);
+    const groups = groupByScene(
+      state.master.rows,
+      state.master.sceneGroups || state.master.sceneOrder || [],
+      state.master.sceneRowOrder || null
+    );
     const rows = [];
     const groupByRowId = /* @__PURE__ */ new Map();
     for (const g of groups) {
@@ -209,7 +213,7 @@ function App() {
       cols,
       groupOf: (rowId) => groupByRowId.get(rowId) || ""
     };
-  }, [state.master.rows, state.master.sceneOrder, profile]);
+  }, [state.master.rows, state.master.sceneGroups, state.master.sceneOrder, state.master.sceneRowOrder, profile]);
   const byRolePool = useMemo(() => {
     if (!profile) return { rows: [], cols: [], groupOf: () => "" };
     const roleColumns = profile.columns.filter((c) => c.type === "role");

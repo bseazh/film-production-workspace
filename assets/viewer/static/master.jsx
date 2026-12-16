@@ -974,14 +974,16 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
     return new Set(superKeys);
   });
 
+  const sceneRowOrder = (mode === "byScene" && master.sceneRowOrder) ? master.sceneRowOrder : null;
+
   const groups = useMemo(() => {
-    if (mode === "byScene") return groupByScene(master.rows, sceneGroups);
+    if (mode === "byScene") return groupByScene(master.rows, sceneGroups, sceneRowOrder);
     if (mode === "byRole") {
       const roleColumns = profile.columns.filter((c) => c.type === "role");
       return groupByRole(master.rows, roleColumns);
     }
     return [];
-  }, [master.rows, profile.columns, mode, sceneGroups ? JSON.stringify(sceneGroups.map(g=>({id:g.id,scenes:g.scenes}))) : null]);
+  }, [master.rows, profile.columns, mode, sceneGroups ? JSON.stringify(sceneGroups.map(g=>({id:g.id,scenes:g.scenes}))) : null, sceneRowOrder]);
 
   // Seed sceneGroups if not yet initialised
   useEffect(() => {
@@ -1066,6 +1068,45 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
   // Drag state for super-group reorder
   const [dragSuperKey, setDragSuperKey] = useState(null);
   const [dragSuperTarget, setDragSuperTarget] = useState(null);
+
+  // Drag state for row reorder within a scene group (byScene only, strictly intra-scene)
+  const [dragSceneRow, setDragSceneRow] = useState(null); // { sceneKey, rowId }
+  const [dragOverSceneRowId, setDragOverSceneRowId] = useState(null);
+
+  const onSceneRowDragStart = (sceneKey, rowId, e) => {
+    setDragSceneRow({ sceneKey, rowId });
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/x-byscene-row", JSON.stringify({ sceneKey, rowId }));
+  };
+  const onSceneRowDragOver = (sceneKey, targetRowId, e) => {
+    if (!dragSceneRow || dragSceneRow.sceneKey !== sceneKey) return;
+    e.preventDefault();
+    if (dragSceneRow.rowId !== targetRowId && dragOverSceneRowId !== targetRowId) {
+      setDragOverSceneRowId(targetRowId);
+    }
+  };
+  const onSceneRowDrop = (sceneKey, targetRowId, orderedIds, e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    let payload = dragSceneRow;
+    if (!payload) {
+      try { payload = JSON.parse(e.dataTransfer.getData("text/x-byscene-row") || "null"); } catch {}
+    }
+    setDragSceneRow(null);
+    setDragOverSceneRowId(null);
+    if (!payload || payload.sceneKey !== sceneKey || payload.rowId === targetRowId || !dispatch) return;
+    dispatch({
+      type: "REORDER_SCENE_ROW",
+      sceneKey,
+      fromId: payload.rowId,
+      targetId: targetRowId,
+      orderedIds,
+    });
+  };
+  const onSceneRowDragEnd = () => {
+    setDragSceneRow(null);
+    setDragOverSceneRowId(null);
+  };
 
   const onDragStart = (key, e) => {
     setDragKey(key);
@@ -1367,6 +1408,13 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
                               <polyline points="3,4.5 6,8 9,4.5"/>
                             </svg>
                           </button>
+                          {sceneRowOrder && sceneRowOrder[g.key] && sceneRowOrder[g.key].length > 0 && (
+                            <button
+                              className="scene-order-btn"
+                              title="恢复默认排序（次场景字典序 → 集/场）"
+                              onClick={() => dispatch && dispatch({ type: "RESET_SCENE_ROW_ORDER", sceneKey: g.key })}
+                            >↺</button>
+                          )}
                           <button className="scene-order-btn" title="置底" onClick={() => moveScene(g.key, "bot", sgId)}>
                             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                               <line x1="2" y1="10.5" x2="10" y2="10.5"/><polyline points="4,7 6,9 8,7"/><line x1="6" y1="9" x2="6" y2="1.5"/>
@@ -1375,12 +1423,36 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
                         </span>
                       </td>
                     </tr>
-                    {open && g.rows.map((r, rIdx) => (
-                      <tr key={r.id} data-row-id={r.id} className={[r.discarded ? "discarded" : "", r.isVirtual ? "row-virtual" : ""].filter(Boolean).join(" ")}>
+                    {open && g.rows.map((r, rIdx) => {
+                      const isRowDragging = dragSceneRow && dragSceneRow.sceneKey === g.key && dragSceneRow.rowId === r.id;
+                      const isRowDropTarget = dragSceneRow && dragSceneRow.sceneKey === g.key && dragOverSceneRowId === r.id;
+                      const orderedIds = g.rows.map((x) => x.id);
+                      return (
+                      <tr
+                        key={r.id}
+                        data-row-id={r.id}
+                        className={[
+                          r.discarded ? "discarded" : "",
+                          r.isVirtual ? "row-virtual" : "",
+                          isRowDragging ? "scene-dragging" : "",
+                          isRowDropTarget ? "scene-drop-target" : "",
+                        ].filter(Boolean).join(" ")}
+                        onDragOver={(e) => onSceneRowDragOver(g.key, r.id, e)}
+                        onDrop={(e) => onSceneRowDrop(g.key, r.id, orderedIds, e)}
+                      >
                         <td className="col-handle col-rownum sticky-left" style={{ left: 0 }}
                           onMouseDown={(e) => selection && selection.onRowHandleMouseDown(r.id, e)}
                           onMouseEnter={() => selection && selection.onRowHandleEnter(r.id)}
-                          title="点击选整行 / 拖动多行（Shift = 区间，⌘ = 加选）">
+                          title="拖动 ⋮⋮ 调整本主场景内顺序 · 点击选整行（Shift = 区间，⌘ = 加选）">
+                          <span
+                            className="row-drag-grip"
+                            draggable
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onDragStart={(e) => { e.stopPropagation(); onSceneRowDragStart(g.key, r.id, e); }}
+                            onDragEnd={onSceneRowDragEnd}
+                            style={{ cursor: "grab", marginRight: 3, opacity: 0.55, userSelect: "none" }}
+                            title="拖拽调整本主场景内场次顺序"
+                          >⋮⋮</span>
                           <span className="rownum">{rIdx + 1}</span>
                         </td>
                         {cols.map((col) => {
@@ -1413,7 +1485,8 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
                           );
                         })}
                       </tr>
-                    ))}
+                      );
+                    })}
                   </Fragment>
                 );
               };

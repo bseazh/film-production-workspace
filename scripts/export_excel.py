@@ -324,6 +324,7 @@ def write_by_scene_sheet(wb, profile: dict, master: dict, template_master_ws, vi
     banner_font = Font(bold=True, color="FF166534")
 
     by_scene_styles = (view_styles or {}).get("byScene", {}) if isinstance(view_styles, dict) else {}
+    scene_row_order = master.get("sceneRowOrder") if isinstance(master.get("sceneRowOrder"), dict) else {}
 
     cur = 3
     for scene in scene_order:
@@ -334,11 +335,21 @@ def write_by_scene_sheet(wb, profile: dict, master: dict, template_master_ws, vi
         ws.cell(cur, 1).fill = banner_fill
         ws.merge_cells(start_row=cur, start_column=1, end_row=cur, end_column=len(cols_for_view))
         cur += 1
-        # Sort within group by 集→场 (string-aware)
-        scene_rows_sorted = sorted(scene_rows, key=lambda r: (
-            _safe_str(r["fields"].get("ji", "")),
-            _safe_int(r["fields"].get("chang", "")),
-        ))
+        # Sort within group: custom sceneRowOrder first, then subscene dict order → 集→场
+        custom_ids = scene_row_order.get(scene) or []
+        custom_idx = {rid: i for i, rid in enumerate(custom_ids)}
+        def _row_sort_key(r):
+            rid = r.get("id")
+            sub = str(r["fields"].get("subscene", "") or "").strip()
+            return (
+                0 if rid in custom_idx else 1,
+                custom_idx.get(rid, 0),
+                1 if not sub else 0,
+                sub,
+                _safe_str(r["fields"].get("ji", "")),
+                _safe_int(r["fields"].get("chang", "")),
+            )
+        scene_rows_sorted = sorted(scene_rows, key=_row_sort_key)
         for r in scene_rows_sorted:
             row_styles = by_scene_styles.get(r.get("id"), {})
             for ci, col in enumerate(cols_for_view, start=1):

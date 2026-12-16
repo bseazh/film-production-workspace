@@ -48,16 +48,32 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
       plain.push(r);
     }
     const flatOrder = master.sceneGroups ? flattenSceneOrder(master.sceneGroups) : master.sceneOrder || [];
+    const sceneRowOrder = master.sceneRowOrder || {};
     const sortPlain = (rows) => {
-      if (!flatOrder.length) return sortByJiChang(rows);
       const orderMap = new Map(flatOrder.map((k, i) => [k, i]));
+      const rowOrderMaps = /* @__PURE__ */ new Map();
+      for (const [k, ids] of Object.entries(sceneRowOrder)) {
+        if (Array.isArray(ids) && ids.length) rowOrderMaps.set(k, new Map(ids.map((id, i) => [id, i])));
+      }
+      const base = sortBySubsceneThenJiChang(rows);
+      const baseIdx = new Map(base.map((r, i) => [r.id, i]));
       return [...rows].sort((a, b) => {
         const sa = a.fields.scene || "";
         const sb = b.fields.scene || "";
-        const ia = orderMap.has(sa) ? orderMap.get(sa) : Infinity;
-        const ib = orderMap.has(sb) ? orderMap.get(sb) : Infinity;
-        if (ia !== ib) return ia - ib;
-        return sortByJiChang([a, b]).indexOf(a) === 0 ? -1 : 1;
+        if (flatOrder.length) {
+          const ia = orderMap.has(sa) ? orderMap.get(sa) : Infinity;
+          const ib = orderMap.has(sb) ? orderMap.get(sb) : Infinity;
+          if (ia !== ib) return ia - ib;
+        }
+        if (sa === sb) {
+          const rm = rowOrderMaps.get(sa);
+          if (rm) {
+            const ra = rm.has(a.id) ? rm.get(a.id) : Infinity;
+            const rb = rm.has(b.id) ? rm.get(b.id) : Infinity;
+            if (ra !== rb) return ra - rb;
+          }
+        }
+        return (baseIdx.get(a.id) ?? 0) - (baseIdx.get(b.id) ?? 0);
       });
     };
     const sorted = sortPlain(plain);
@@ -69,7 +85,7 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
       dead: sortByJiChang(dead),
       all: [...sorted, ...sortByJiChang(dead)]
     };
-  }, [master.rows, master.sceneGroups, master.sceneOrder, scheduledIds, schedule.sceneState]);
+  }, [master.rows, master.sceneGroups, master.sceneOrder, master.sceneRowOrder, scheduledIds, schedule.sceneState]);
   const [lastSelectId, setLastSelectId] = useState(null);
   const lastSelectScopeRef = useRef(null);
   const rowDragRef = useRef(null);
