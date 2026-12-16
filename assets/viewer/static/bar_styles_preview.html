@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>柱状图样式对比</title>
+<script src="vendor/chart.umd.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #e8edf4; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; padding: 28px 32px; }
+h1 { font-size: 20px; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #64748b; margin-bottom: 28px; }
+.section-label { font-size: 11px; font-weight: 700; color: #94a3b8; letter-spacing: .08em; text-transform: uppercase; margin: 28px 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px 18px 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .1s;
+}
+.card.dark { background: #0f172a; }
+.card:hover { border-color: #3b82f6; box-shadow: 0 6px 20px rgba(59,130,246,0.18); transform: translateY(-2px); }
+.card.selected { border-color: #2563eb !important; box-shadow: 0 6px 24px rgba(37,99,235,0.28) !important; }
+.card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.card-title { font-size: 13px; font-weight: 700; color: #1e293b; }
+.card.dark .card-title { color: #e2e8f0; }
+.card-desc { font-size: 11px; color: #94a3b8; margin-bottom: 14px; line-height: 1.6; min-height: 32px; }
+.canvas-wrap { height: 240px; position: relative; }
+canvas { width: 100% !important; height: 100% !important; }
+.badge { display:inline-block; font-size:10px; padding:2px 7px; border-radius:99px; font-weight:700; flex-shrink:0; }
+.badge-current { background:#fef3c7; color:#92400e; }
+.badge-new { background:#dcfce7; color:#166534; }
+.badge-dark { background:#1e3a5f; color:#60a5fa; }
+</style>
+</head>
+<body>
+<h1>柱状图样式对比</h1>
+<p class="subtitle">真实数据：天数进度 / 场数进度 / 页数进度 / 剪辑进度。点击卡片选中。</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const LABELS = ["天数进度", "场数进度", "页数进度", "剪辑进度"];
+const DATA   = [38, 22, 18, 9];
+const COLORS = ["#60a5fa", "#34d399", "#f97316", "#a78bfa"];
+
+function mkCanvas(w, h) {
+  var c = document.createElement("canvas"); c.width = w; c.height = h; return c;
+}
+
+// ── 花纹工厂 ──────────────────────────────────────────────
+const PATTERNS = {
+  diagonal: hex => {
+    var pc = mkCanvas(10,10), x = pc.getContext("2d");
+    x.strokeStyle = hex+"99"; x.lineWidth = 2;
+    [-10,0,10].forEach(o => { x.beginPath(); x.moveTo(o,10); x.lineTo(o+10,0); x.stroke(); });
+    return pc;
+  },
+  diagonalReverse: hex => {
+    var pc = mkCanvas(10,10), x = pc.getContext("2d");
+    x.strokeStyle = hex+"99"; x.lineWidth = 2;
+    [-10,0,10].forEach(o => { x.beginPath(); x.moveTo(o,0); x.lineTo(o+10,10); x.stroke(); });
+    return pc;
+  },
+  crosshatch: hex => {
+    var pc = mkCanvas(10,10), x = pc.getContext("2d");
+    x.strokeStyle = hex+"77"; x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(0,0); x.lineTo(10,10); x.stroke();
+    x.beginPath(); x.moveTo(10,0); x.lineTo(0,10); x.stroke();
+    return pc;
+  },
+  dots: hex => {
+    var pc = mkCanvas(10,10), x = pc.getContext("2d");
+    x.fillStyle = hex+"bb";
+    x.beginPath(); x.arc(5,5,2.5,0,Math.PI*2); x.fill();
+    return pc;
+  },
+  dotsLarge: hex => {
+    var pc = mkCanvas(14,14), x = pc.getContext("2d");
+    x.fillStyle = hex+"99";
+    x.beginPath(); x.arc(7,7,4,0,Math.PI*2); x.fill();
+    return pc;
+  },
+  horizontal: hex => {
+    var pc = mkCanvas(12,8), x = pc.getContext("2d");
+    x.strokeStyle = hex+"99"; x.lineWidth = 2; x.setLineDash([5,3]);
+    x.beginPath(); x.moveTo(0,4); x.lineTo(12,4); x.stroke();
+    return pc;
+  },
+  vertical: hex => {
+    var pc = mkCanvas(8,12), x = pc.getContext("2d");
+    x.strokeStyle = hex+"99"; x.lineWidth = 2; x.setLineDash([5,3]);
+    x.beginPath(); x.moveTo(4,0); x.lineTo(4,12); x.stroke();
+    return pc;
+  },
+  grid: hex => {
+    var pc = mkCanvas(12,12), x = pc.getContext("2d");
+    x.strokeStyle = hex+"77"; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(0,6); x.lineTo(12,6); x.stroke();
+    x.beginPath(); x.moveTo(6,0); x.lineTo(6,12); x.stroke();
+    return pc;
+  },
+  zigzag: hex => {
+    var pc = mkCanvas(16,8), x = pc.getContext("2d");
+    x.strokeStyle = hex+"99"; x.lineWidth = 1.8;
+    x.beginPath(); x.moveTo(0,8); x.lineTo(4,0); x.lineTo(8,8); x.lineTo(12,0); x.lineTo(16,8); x.stroke();
+    return pc;
+  },
+  brick: hex => {
+    var pc = mkCanvas(20,10), x = pc.getContext("2d");
+    x.strokeStyle = hex+"66"; x.lineWidth = 1;
+    x.strokeRect(0,0,20,10);
+    x.beginPath(); x.moveTo(10,0); x.lineTo(10,10); x.stroke();
+    return pc;
+  },
+  diamond: hex => {
+    var pc = mkCanvas(12,12), x = pc.getContext("2d");
+    x.strokeStyle = hex+"88"; x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(6,0); x.lineTo(12,6); x.lineTo(6,12); x.lineTo(0,6); x.closePath(); x.stroke();
+    return pc;
+  },
+  wave: hex => {
+    var pc = mkCanvas(20,10), x = pc.getContext("2d");
+    x.strokeStyle = hex+"99"; x.lineWidth = 1.8;
+    x.beginPath(); x.moveTo(0,5);
+    x.bezierCurveTo(5,0,10,0,10,5); x.bezierCurveTo(10,10,15,10,20,5); x.stroke();
+    return pc;
+  },
+};
+
+var patCache = {};
+function getPat(ctx, name, hex) {
+  var k = name+":"+hex;
+  if (!patCache[k]) patCache[k] = ctx.createPattern(PATTERNS[name](hex), "repeat");
+  return patCache[k];
+}
+
+// ── 渐变工厂 ──────────────────────────────────────────────
+function glassGrad(ctx, h, hex) {
+  var g = ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0, hex+"ff"); g.addColorStop(0.5, hex+"dd"); g.addColorStop(1, hex+"aa");
+  return g;
+}
+function fadeGrad(ctx, h, hex) {
+  var g = ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0, hex+"ff"); g.addColorStop(1, hex+"33");
+  return g;
+}
+function riseGrad(ctx, h, hex) {
+  var g = ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0, hex+"55"); g.addColorStop(1, hex+"ff");
+  return g;
+}
+function hGrad(ctx, left, bw, hex) {
+  var g = ctx.createLinearGradient(left,0,left+bw,0);
+  g.addColorStop(0, hex+"ff"); g.addColorStop(1, hex+"44");
+  return g;
+}
+
+// ── 样式列表 ──────────────────────────────────────────────
+const STYLES = [
+  // ── 当前 ──
+  {
+    id:"current", title:"A · 当前样式", badge:"current",
+    desc:"花纹（斜线/点/交叉/虚线）+ 玻璃 shimmer 高光",
+    fill(ctx,h,hex,i,l,by,bw,bh) {
+      var names=["diagonal","dots","crosshatch","horizontal"];
+      return { bg: glassGrad(ctx,h,hex), pat: names[i%4], shimmer:true };
+    }
+  },
+  // ── 纯色系 ──
+  {
+    id:"flat", title:"B · 纯色平铺", badge:"new",
+    desc:"完全纯色，无任何叠加，最简洁干净",
+    fill(ctx,h,hex,i) { return { bg: hex+"e8" }; }
+  },
+  {
+    id:"pastel", title:"C · 粉彩柔和", badge:"new",
+    desc:"高透明度纯色，轻盈通透，适合浅色界面",
+    fill(ctx,h,hex,i) { return { bg: hex+"66", border: hex+"cc" }; }
+  },
+  {
+    id:"bold_border", title:"D · 纯色 + 粗边框", badge:"new",
+    desc:"纯色填充，加粗彩色边框，轮廓感强",
+    fill(ctx,h,hex,i) { return { bg: hex+"bb", border: hex, borderW:3 }; }
+  },
+  // ── 渐变系 ──
+  {
+    id:"glass", title:"E · 玻璃高光", badge:"new",
+    desc:"顶部白色渐变光泽，去掉花纹，保留闪闪感",
+    fill(ctx,h,hex,i) { return { bg: glassGrad(ctx,h,hex), shimmer:true }; }
+  },
+  {
+    id:"fade_down", title:"F · 顶深底淡", badge:"new",
+    desc:"顶部深色向下淡出，有层次感，不闪",
+    fill(ctx,h,hex,i) { return { bg: fadeGrad(ctx,h,hex) }; }
+  },
+  {
+    id:"fade_up", title:"G · 底深顶淡", badge:"new",
+    desc:"底部深色向上淡出，稳重感",
+    fill(ctx,h,hex,i) { return { bg: riseGrad(ctx,h,hex) }; }
+  },
+  {
+    id:"hgrad", title:"H · 横向渐变", badge:"new",
+    desc:"左深右浅横向渐变，每根柱子独立",
+    fill(ctx,h,hex,i,l,by,bw,bh) { return { bg: hex+"cc", customBg: (c,left,by,bw,bh)=>hGrad(c,left,bw,hex) }; }
+  },
+  {
+    id:"frosted", title:"I · 磨砂玻璃", badge:"new",
+    desc:"半透明 + 白色内边框，模拟磨砂玻璃质感",
+    fill(ctx,h,hex,i) {
+      return { bg: hex+"88", border:"rgba(255,255,255,0.55)", borderW:1.5,
+        overlay:(c,l,by,bw,bh)=>{
+          var g=c.createLinearGradient(0,by,0,by+bh);
+          g.addColorStop(0,"rgba(255,255,255,0.18)"); g.addColorStop(1,"rgba(255,255,255,0.04)");
+          c.fillStyle=g; c.fillRect(l,by,bw,bh);
+        }
+      };
+    }
+  },
+  {
+    id:"topline", title:"J · 顶部亮线", badge:"new",
+    desc:"纯色柱子，顶部加一条白色高亮细线，低调质感",
+    fill(ctx,h,hex,i) {
+      return { bg: hex+"dd",
+        overlay:(c,l,by,bw,bh)=>{
+          c.save(); c.strokeStyle="rgba(255,255,255,0.75)"; c.lineWidth=2.5;
+          c.beginPath(); c.moveTo(l+5,by+1.5); c.lineTo(l+bw-5,by+1.5); c.stroke(); c.restore();
+        }
+      };
+    }
+  },
+  // ── 花纹系 ──
+  {
+    id:"pat_diag", title:"K · 斜线花纹", badge:"new",
+    desc:"经典斜线 hatch，无高光，清晰区分",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"diagonal" }; }
+  },
+  {
+    id:"pat_diag_rev", title:"L · 反斜线花纹", badge:"new",
+    desc:"反向斜线，与 K 方向相反",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"diagonalReverse" }; }
+  },
+  {
+    id:"pat_cross", title:"M · 交叉花纹", badge:"new",
+    desc:"双向交叉 hatch，密度感强",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"crosshatch" }; }
+  },
+  {
+    id:"pat_dots", title:"N · 圆点花纹", badge:"new",
+    desc:"小圆点均匀分布，柔和可爱",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"dots" }; }
+  },
+  {
+    id:"pat_dots_lg", title:"O · 大圆点花纹", badge:"new",
+    desc:"较大圆点，视觉更突出",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"dotsLarge" }; }
+  },
+  {
+    id:"pat_horiz", title:"P · 横线花纹", badge:"new",
+    desc:"水平虚线，横向节奏感",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"horizontal" }; }
+  },
+  {
+    id:"pat_vert", title:"Q · 竖线花纹", badge:"new",
+    desc:"垂直虚线，纵向节奏感",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"vertical" }; }
+  },
+  {
+    id:"pat_grid", title:"R · 网格花纹", badge:"new",
+    desc:"正交网格，工整精密",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"grid" }; }
+  },
+  {
+    id:"pat_zigzag", title:"S · 锯齿花纹", badge:"new",
+    desc:"锯齿波浪，活泼动感",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"zigzag" }; }
+  },
+  {
+    id:"pat_brick", title:"T · 砖块花纹", badge:"new",
+    desc:"砖墙纹理，稳重有质感",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"brick" }; }
+  },
+  {
+    id:"pat_diamond", title:"U · 菱形花纹", badge:"new",
+    desc:"菱形网格，精致典雅",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"diamond" }; }
+  },
+  {
+    id:"pat_wave", title:"V · 波浪花纹", badge:"new",
+    desc:"贝塞尔波浪，流动感",
+    fill(ctx,h,hex,i) { return { bg: hex+"cc", pat:"wave" }; }
+  },
+  // ── 花纹 + 渐变组合 ──
+  {
+    id:"diag_glass", title:"W · 斜线 + 玻璃高光", badge:"new",
+    desc:"斜线花纹叠加顶部白色 shimmer，当前样式的精简版",
+    fill(ctx,h,hex,i) { return { bg: glassGrad(ctx,h,hex), pat:"diagonal", shimmer:true }; }
+  },
+  {
+    id:"dots_fade", title:"X · 圆点 + 渐变底色", badge:"new",
+    desc:"圆点花纹叠加顶深底淡渐变底色",
+    fill(ctx,h,hex,i) { return { bg: fadeGrad(ctx,h,hex), pat:"dots" }; }
+  },
+  {
+    id:"cross_glass", title:"Y · 交叉 + 玻璃高光", badge:"new",
+    desc:"交叉花纹 + 玻璃 shimmer，层次最丰富",
+    fill(ctx,h,hex,i) { return { bg: glassGrad(ctx,h,hex), pat:"crosshatch", shimmer:true }; }
+  },
+  // ── 深色系 ──
+  {
+    id:"neon", title:"Z · 霓虹发光", badge:"dark",
+    desc:"深色背景，彩色外发光，科技感",
+    dark:true,
+    fill(ctx,h,hex,i) {
+      return { bg: hex+"cc",
+        overlay:(c,l,by,bw,bh,barIdx)=>{
+          c.save(); c.shadowColor=COLORS[barIdx]; c.shadowBlur=14;
+          c.strokeStyle=COLORS[barIdx]; c.lineWidth=1.5;
+          c.strokeRect(l+1,by+1,bw-2,bh-2); c.restore();
+        }
+      };
+    }
+  },
+  {
+    id:"mono", title:"Z2 · 单色蓝系", badge:"new",
+    desc:"统一蓝色系，深浅区分不同柱子",
+    fill(ctx,h,hex,i) {
+      var mono=["#1d4ed8","#3b82f6","#60a5fa","#93c5fd"];
+      var c=mono[i%4];
+      return { bg: glassGrad(ctx,h,c), border: c+"cc" };
+    }
+  },
+];
+
+// ── 渲染引擎 ──────────────────────────────────────────────
+function buildChart(canvasEl, style) {
+  var ctx = canvasEl.getContext("2d");
+  var canvasH = canvasEl.offsetHeight || 240;
+
+  var bgColors=[], borderColors=[], borderWidths=[];
+  var styleInfos = COLORS.map((hex,i) => style.fill(ctx, canvasH, hex, i));
+
+  styleInfos.forEach((s,i) => {
+    bgColors.push(s.bg);
+    borderColors.push(s.border || COLORS[i]+"bb");
+    borderWidths.push(s.borderW || 1.5);
+  });
+
+  var customPlugin = {
+    id:"customDraw",
+    afterDatasetsDraw(chart) {
+      var c = chart.ctx;
+      var meta = chart.getDatasetMeta(0);
+      meta.data.forEach((bar, barIdx) => {
+        var props = bar.getProps(["x","y","width","height","base"], true);
+        var left=props.x-props.width/2, by=props.y, bw=props.width, bh=props.base-props.y;
+        if (bh <= 0) return;
+        var r=7, s=styleInfos[barIdx], hex=COLORS[barIdx];
+
+        c.save();
+        c.beginPath();
+        c.moveTo(left+r,by); c.lineTo(left+bw-r,by);
+        c.quadraticCurveTo(left+bw,by,left+bw,by+r);
+        c.lineTo(left+bw,by+bh); c.lineTo(left,by+bh);
+        c.lineTo(left,by+r);
+        c.quadraticCurveTo(left,by,left+r,by);
+        c.closePath(); c.clip();
+
+        // custom bg (e.g. horizontal gradient needs bar coords)
+        if (s.customBg) { c.fillStyle=s.customBg(c,left,by,bw,bh); c.fillRect(left,by,bw,bh); }
+
+        // pattern overlay
+        if (s.pat) { c.fillStyle=getPat(c,s.pat,hex); c.fillRect(left,by,bw,bh); }
+
+        // shimmer
+        if (s.shimmer) {
+          var hl=c.createLinearGradient(0,by,0,by+bh*0.45);
+          hl.addColorStop(0,"rgba(255,255,255,0.44)");
+          hl.addColorStop(0.7,"rgba(255,255,255,0.08)");
+          hl.addColorStop(1,"rgba(255,255,255,0)");
+          c.fillStyle=hl; c.fillRect(left,by,bw,bh);
+        }
+
+        // generic overlay
+        if (s.overlay) s.overlay(c,left,by,bw,bh,barIdx);
+
+        c.restore();
+
+        // value label
+        c.save();
+        c.font="700 11px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif";
+        c.fillStyle = style.dark ? "#e2e8f0" : "#1e293b";
+        c.textAlign="center"; c.textBaseline="bottom";
+        c.fillText(DATA[barIdx]+"%", props.x, by-4);
+        c.restore();
+      });
+    }
+  };
+
+  return new Chart(ctx, {
+    type:"bar",
+    data:{
+      labels: LABELS,
+      datasets:[{
+        label:"完成百分比",
+        data: DATA,
+        backgroundColor: bgColors,
+        borderColor: borderColors,
+        borderWidth: borderWidths[0],
+        borderRadius:{topLeft:7,topRight:7,bottomLeft:0,bottomRight:0},
+        borderSkipped:false,
+        barPercentage:0.95,
+        categoryPercentage:0.6,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:false,
+      plugins:{ legend:{display:false}, tooltip:{enabled:false} },
+      scales:{
+        x:{
+          grid:{display:false},
+          ticks:{font:{size:11,weight:"500"}, color: style.dark?"#64748b":"#64748b", maxRotation:0}
+        },
+        y:{
+          min:0, max:50,
+          grid:{color: style.dark?"rgba(255,255,255,0.05)":"rgba(0,0,0,0.04)", drawTicks:false},
+          ticks:{font:{size:10}, color: style.dark?"#475569":"#94a3b8", padding:6},
+          border:{display:false}
+        }
+      }
+    },
+    plugins:[customPlugin]
+  });
+}
+
+// ── 渲染卡片 ──────────────────────────────────────────────
+var grid = document.getElementById("grid");
+STYLES.forEach(style => {
+  var card = document.createElement("div");
+  card.className = "card" + (style.dark?" dark":"");
+
+  var badgeCls = style.badge==="current"?"badge-current":style.badge==="dark"?"badge-dark":"badge-new";
+  var badgeTxt = style.badge==="current"?"当前":style.badge==="dark"?"深色":"新方案";
+
+  card.innerHTML =
+    '<div class="card-head">' +
+      '<span class="badge '+badgeCls+'">'+badgeTxt+'</span>' +
+      '<div class="card-title">'+style.title+'</div>' +
+    '</div>' +
+    '<div class="card-desc">'+style.desc+'</div>' +
+    '<div class="canvas-wrap"><canvas></canvas></div>';
+
+  grid.appendChild(card);
+
+  requestAnimationFrame(() => buildChart(card.querySelector("canvas"), style));
+
+  card.addEventListener("click", () => {
+    document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+  });
+});
+</script>
+</body>
+</html>

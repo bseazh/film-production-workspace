@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+<head>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<script>
+fetch("/static/app.jsx").then(r => r.text()).then(code => {
+  try {
+    Babel.transform(code, { presets: ["react"], plugins: ["proposal-optional-chaining", "proposal-nullish-coalescing-operator"] });
+    document.body.innerHTML = "<h1>OK - Babel compiled successfully</h1>";
+  } catch(e) {
+    document.body.innerHTML = "<pre style='color:red'>" + e.message + "\n\nLine: " + (e.loc ? e.loc.line : "?") + "</pre>";
+  }
+});
+</script>
+</body>
+</html>

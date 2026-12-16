@@ -1,0 +1,1057 @@
+{
+  "version": 1,
+  "totalBytes": 51103460,
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "byteSize": 5313,
+      "contentHash": "85c1ecd449f8a6207d5a416bec2874a68da59e42db3c5c08e58d74d0d1f4d8df",
+      "hashKind": "raw"
+    },
+    {
+      "path": "SKILL.md",
+      "byteSize": 18316,
+      "contentHash": "c4c337f0b22633ffca8762a4b104f486452304ef764b8f165d9444a99214ff76",
+      "hashKind": "raw"
+    },
+    {
+      "path": "api_config.json",
+      "byteSize": 498,
+      "contentHash": "6755f348c85d8a5e2b1c0c73a478a88ce6c58bfd34a53c8a7b9d834cf7b31621",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/avatar/girl/girl000.svg",
+      "byteSize": 115597,
+      "contentHash": "bc704084b9366ff7e651cd903cc45055049cb1bccb6b045ea2c1a6dbaaf60fb2",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/avatar/girl/girl001.svg",
+      "byteSize": 54712,
+      "contentHash": "50ab996571b4bdb9b22d3bfc19a135a4fb873a5c8c4a5e2d5fd6370d91c5e8df",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/avatar/girl/girl002.svg",
+      "byteSize": 291549,
+      "contentHash": "beec7d375d887a3cc66e7e0c63a48808453534de8af6d114a6e5d69d402d246a",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/avatar/girl/girl003.svg",
+      "byteSize": 72279,
+      "contentHash": "a9948efe2fa686fed2360a694d99571f98e30c953f6aa815088d8e0e118c7ab5",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/avatar/girl/girl004.svg",
+      "byteSize": 158121,
+      "contentHash": "65538a7374fe9c16a3919ee65a421bbe50d564c28bdd1d34cf651d633748649c",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/avatar/girl/girl005.svg",
+      "byteSize": 204849,
+      "contentHash": "013a4168431d0f9855f79b94d8ab62c67e279bc6a29baa5cb26893e615f2af2c",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/avatar/girl/girl006.svg",
+      "byteSize": 128672,
+      "contentHash": "0fea6431323ee00a856048d3ea79d74e1c109a3efa6de87504e86fc72c3300a2",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/avatar/girl/girl007.svg",
+      "byteSize": 143906,
+      "contentHash": "21c8330f274280aa305b9b70c9de2abf652ddad0357d2570cb84cd87deca4519",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A001.svg",
+      "byteSize": 102722,
+      "contentHash": "615170a9d3b4bdd2f020407bdb8fd838697f48956aa020b8f3c1274539b2bd97",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A002.svg",
+      "byteSize": 154542,
+      "contentHash": "80c0770961b3b74f526de1e84eb424b0815b451e004794534091730bf5132fb8",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A003.svg",
+      "byteSize": 107337,
+      "contentHash": "d447e735bd6bc72afa31681302fcc9c84b9dc5b3d00f743dd32b96abe71ed133",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A004.svg",
+      "byteSize": 174618,
+      "contentHash": "6a16cb19bd37a242d08a866ea1f472803aa66d5a4204bbc839a407c0998fb8a6",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A005.svg",
+      "byteSize": 144282,
+      "contentHash": "cc258802757f8eddc7d1677e662e4bcab9208fd5753430648d90d040faee0f92",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A006.svg",
+      "byteSize": 72184,
+      "contentHash": "5cb904ff814b19308c5167c0388ee0079ddea0422ecd34f7aa4c9b200fed4e00",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A007.svg",
+      "byteSize": 147760,
+      "contentHash": "b26766980ca8f841c9023e1a9b6718688f1f64c2485cf06543620a4061cfb728",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A008.svg",
+      "byteSize": 139902,
+      "contentHash": "b59ff8a9b2043fabeeda546d66d6a515dd640b0759c4683c8d56bfe41fa684ab",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A009.svg",
+      "byteSize": 205606,
+      "contentHash": "5e08991a1a094e3782256db49f9b7bef77701f8f399aa1a42751849a9320e402",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A010.svg",
+      "byteSize": 112007,
+      "contentHash": "e0fdf0d69a5f9b54e3e28080644448cc1169ee8cecb653ea0e926e2302557194",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A011.svg",
+      "byteSize": 174806,
+      "contentHash": "447a7686ac7e8409432b32fb8371b38b9cedab88dafbdc266bb05911207cf583",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A012.svg",
+      "byteSize": 59277,
+      "contentHash": "3f52b8138d122af2dcc119ef227b3f77913df2bb689f2eb75f59638eea161fe1",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/A1/A013.svg",
+      "byteSize": 83310,
+      "contentHash": "15bb63ece18dbcd74f2b1ede2812c3270f087e90b7dd721ede9adc9832d96841",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B001.svg",
+      "byteSize": 317016,
+      "contentHash": "c9c90c5abed63ce21fc124ab7b45be6cae303cd09ff6aa7048bea0530872bdd7",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B002.svg",
+      "byteSize": 45396,
+      "contentHash": "95ebf3fd62bbe8e4952750ada96ce169e6abb0cf4dcbdd94cff9edab95fc98ce",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B003.svg",
+      "byteSize": 159800,
+      "contentHash": "3379b842403b139e6f686354fe7118db69818ee752a5e4ab7a89e74e07a27d95",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B004.svg",
+      "byteSize": 84762,
+      "contentHash": "c4157d7815192d2329ec82eb0847dd1fa74e22172b283ede4d49e68f20929fd7",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B005.svg",
+      "byteSize": 104356,
+      "contentHash": "2978e0b534fdc6169a5b2a9df3b887a8f2057410bc55f5b2e1d53d89e6797788",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B006.svg",
+      "byteSize": 73180,
+      "contentHash": "ddc32d0771447d81d6a644766948434b52ce45d2f955185e90c02c0185f2b4bf",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B007.svg",
+      "byteSize": 126372,
+      "contentHash": "65bc38438a0223e52786a2b6d4d0181bf088f7d1f114538d704b88762ae891e5",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B008.svg",
+      "byteSize": 152827,
+      "contentHash": "fc26b3299a6c77141865637e975f6652e327b2bc06314a76082ed97cae2043df",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B009.svg",
+      "byteSize": 132921,
+      "contentHash": "9fdb328fce0de378d8c24d9315745678a590f3119f3db8bd5ee42ffd80c44ba8",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B010.svg",
+      "byteSize": 61305,
+      "contentHash": "cde2f3d24bd1a2c1144d78a5c0d3d496f8ce120e7b0e11bccd70acdd21bd1921",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B011.svg",
+      "byteSize": 86657,
+      "contentHash": "6f0759b22ae7dcfa515b3099359aa5c1419b603c525a43ef30b01fad761b10a9",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/B2/B012.svg",
+      "byteSize": 65495,
+      "contentHash": "fb4648775f8f79e605e01b9b2763c246a2b21c9873a3f8492dac15c12e1f5bd8",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/C3/C001.svg",
+      "byteSize": 266846,
+      "contentHash": "c9011067a2e2780ae64e2b64a836d87e492a000ef043400ae41f1a5ef2805052",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/C3/C002.svg",
+      "byteSize": 217220,
+      "contentHash": "9f8df787ac27e63fe0805f10c5395f644797aee9d8973ebce3c3d9bb971791de",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/C3/C003.svg",
+      "byteSize": 237379,
+      "contentHash": "d48d5387e8612a852bf8443a715e77cd9545ad6c7a13af3e3bcffda2ceacb4c7",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/C3/C004.svg",
+      "byteSize": 174911,
+      "contentHash": "f5fa01a4780814da734d6cb180326c7d891774277cfcca139106d5cb6ca8e205",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/C3/C005.svg",
+      "byteSize": 172086,
+      "contentHash": "0611111e4483f27f415584ae6d0b5e6b3e22184665fe3fdab7989f570c93be51",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/C3/C006.svg",
+      "byteSize": 402760,
+      "contentHash": "ca797f0b40f7a38092446bc884082d9c6e603a5ddeffa59f6d1adb9922aae26b",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/C3/C007.svg",
+      "byteSize": 263853,
+      "contentHash": "fcc67a731cc29cee4fa2436450906a7ae8843e5ec3e9ed451a01d0acc580aea4",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/C3/C008.svg",
+      "byteSize": 204491,
+      "contentHash": "182f4e60fbe01decb2c905cc00a1345a66157ea7ac4279533c75751d9934f1d5",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/D4/D001.webp",
+      "byteSize": 564528,
+      "contentHash": "cc31d849d66e87a3e6924295e1170730fc1e6084e10f0902019ce65a1f1bcf97",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/D4/D002.webp",
+      "byteSize": 228974,
+      "contentHash": "17e46d265318566fd625383c1d9d1b9fd388987aa2f55a0fdb0295f050e559d6",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/D4/D003.webp",
+      "byteSize": 124160,
+      "contentHash": "c1c47b7dce0ba0d5385501ea44496c0484bc66a8283b0679f30ff084e63269e8",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/D4/D004.webp",
+      "byteSize": 631726,
+      "contentHash": "76552adb5037f86f697a127188191b0ae0417c73afb5f0e8bf6043418603fc4d",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/D4/D005.webp",
+      "byteSize": 505246,
+      "contentHash": "2c9163a3570ef49b0be9e563323a3a78a8ced6bf1156dc5b6fb99b311934717b",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/D4/D006.webp",
+      "byteSize": 265500,
+      "contentHash": "6edd7524bbadec623b234dfd15bd0401f1caa4424afe392393c60faf060e8139",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E001.webp",
+      "byteSize": 122596,
+      "contentHash": "bc0a72cbf1dcd852d313bb3768e6b93d8147d9f793944751768d8a230e56aeb5",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E002.webp",
+      "byteSize": 298128,
+      "contentHash": "8ab41b2bc58e3cf401a84b046fd73397826684e6f212a9c90bf987ddce9dbec4",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E003.webp",
+      "byteSize": 286828,
+      "contentHash": "e7b7da9d7582b202447680b723096232ce81e773495a1e04a0794be326813d4c",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E004.webp",
+      "byteSize": 264568,
+      "contentHash": "3be536afee772d039ea831bae8ab4692e1a0d923e13675794b927740790684e2",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E005.webp",
+      "byteSize": 606444,
+      "contentHash": "f294614635a173d19ac18bb253d0e7699df0c9c0581b75342527339f962a7898",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E006.webp",
+      "byteSize": 94574,
+      "contentHash": "4733198ea0937b10ad7d4cca1dc21540b8c136a49e08446c811caf4354dab10b",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E007.webp",
+      "byteSize": 632074,
+      "contentHash": "9147680b4812787e60e3e62ce3a16d0f99e619ec940cef1b217c7f61e9b2c575",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E008.webp",
+      "byteSize": 578928,
+      "contentHash": "9bcd86297d3ba87533e2fe60e174b1b28720346ac1663351c9c7f33578a39a87",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E009.webp",
+      "byteSize": 464246,
+      "contentHash": "e6c3068a4d4d0b970ebd2c49bb75a215abfa3b158f143095e2344d5e034b0c70",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E010.webp",
+      "byteSize": 1173490,
+      "contentHash": "ab89cc60d4fe10bbcd300727ea9abe1944eb11aa73d7ee21055ebaebf2b38102",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E011.webp",
+      "byteSize": 136234,
+      "contentHash": "f5054967eea44cb8177a472cdd9adf7d84b7d89be881cab755cbf278717cc0ff",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E012.webp",
+      "byteSize": 501210,
+      "contentHash": "9cb1ca737274b56d60555615d891600b7e27aea7017236031fd2e1e3b797c278",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E013.webp",
+      "byteSize": 555852,
+      "contentHash": "04bece89bbfe7367b54654a681480d64df23b9d5c5d2a2e2f3627c0cc4591cad",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E014.webp",
+      "byteSize": 203212,
+      "contentHash": "aa18416fbca171f498b7e3ac1db35242e2441c76b4fd989b63ea242efb913444",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E015.webp",
+      "byteSize": 307276,
+      "contentHash": "886110ff70dfde6212ea9b4a55f35eca7c025994415a49a385f74501f375c1bb",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E016.webp",
+      "byteSize": 442700,
+      "contentHash": "6a534d9dc18be78d05fd14ffa26e2e39184aa7a9262af7c94688d06138640f7e",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/background/E5/E017.webp",
+      "byteSize": 265236,
+      "contentHash": "b4992a4440aaba1b8550184d3e3b1f8ade5a0a45e24af1ed83690d61f3867c77",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/bin/.gitignore",
+      "byteSize": 84,
+      "contentHash": "402ba8bd5192dc6adcc66876340e5e775e971d03c580d4f99c8dfe0ea42f8b64",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/requirements.txt",
+      "byteSize": 65,
+      "contentHash": "69e9ccab5b16fa3496973c1feaee815bc5da093e6094699d65397b969443ee7c",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/app.js",
+      "byteSize": 151287,
+      "contentHash": "b13471d6e1b02ed27a47f3dc7c10de78be79270293a90534a1252ce68af4ce96",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/app.jsx",
+      "byteSize": 143272,
+      "contentHash": "e41abb332ee363e25559247e6f3732918298f85044bce4375266ab6736590634",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/babel_test.html",
+      "byteSize": 574,
+      "contentHash": "ec52747efb6fff98a29fc5109b73faacf0665e5e50fc46c1276c7773e31b5c6d",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bar_styles_preview.html",
+      "byteSize": 17555,
+      "contentHash": "a14646775ab6351af0f2e7671521a1942d727a096c23c7be1e40ef2882467962",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A001.svg",
+      "byteSize": 415272,
+      "contentHash": "85b0de65cc7ed53c33a413db95ba542f5fc9c8dbece39e988f59f54c3cc933e3",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A002.svg",
+      "byteSize": 600320,
+      "contentHash": "8ec4dfe331bed5fa25853f1ab700cb6dc0618a64784eeff82e2d39a084333356",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A003.svg",
+      "byteSize": 425450,
+      "contentHash": "2e91aec57c163a025e69fb2f87b1ec45dea267289ee5bd36de84494e162e5105",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A004.svg",
+      "byteSize": 696999,
+      "contentHash": "2bc6e70e74126d73eaafa9272fdc545cf96802f942e98e01d694ca05dd551698",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A005.svg",
+      "byteSize": 578232,
+      "contentHash": "e064ee056671c74166a280c3fd78aabb73bccb125f7525ed5d5ed4bfe06ddc09",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A006.svg",
+      "byteSize": 281039,
+      "contentHash": "2f8233fee6c95e7592626dcb41d4a9dc252877786aa72a26bb562a1012bae6af",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A007.svg",
+      "byteSize": 568891,
+      "contentHash": "24e30f6f4bd8e65403250846c54b41e0eba21a4a2d2170374a87c4f6ea67aaa9",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A008.svg",
+      "byteSize": 576578,
+      "contentHash": "e66a9a688b191c8dcc29eb02dee7c027859badaa7dc515f6be64c13ded0bb7f5",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A009.svg",
+      "byteSize": 808569,
+      "contentHash": "1b2c5caa93d7f45e1410ef411a4741606270e6399dcad4848d551885876bddd7",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A010.svg",
+      "byteSize": 450263,
+      "contentHash": "a8f96ace55b6e450fccd7a080d9476db06db91278bb4705cfaba9c9639a0c9d6",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A011.svg",
+      "byteSize": 725917,
+      "contentHash": "df5c2ed247b8090ae617dd9249acf04520ae1a2f65ab777352612a9eee9ad13f",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A012.svg",
+      "byteSize": 177820,
+      "contentHash": "62a06e097ae875b345f44076fbe53886752bad0fa5479c1414b0f58c4ed16c66",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_A_A013.svg",
+      "byteSize": 331955,
+      "contentHash": "2aeb2913b6bf0b2086db5dc0cb04d3f31bb8b5454ec0cdeebefa9437b2c67700",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B001.svg",
+      "byteSize": 1291120,
+      "contentHash": "4267e643bc975379728d6d66ae9cf4bb59f3e90bdf87b2a6cab691efe5a0c2a6",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B002.svg",
+      "byteSize": 137444,
+      "contentHash": "dc72e65d6ab224f88a22c0990bcb585470a1d7709347c41fd7ceaa661b89f7da",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B003.svg",
+      "byteSize": 577951,
+      "contentHash": "f411d4568e88919bc4357aa45dc12cab5dd9deb683a73f0409b18965619800df",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B004.svg",
+      "byteSize": 258423,
+      "contentHash": "c0657c666ca0ba83facf6c160da262f526b558f5acc367e203dfa36c400aab9d",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B005.svg",
+      "byteSize": 383235,
+      "contentHash": "7b2d7bc3a4c5e9d9640b31832d4c9253ca338bb57d316e2be189f0e564ebe43a",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B006.svg",
+      "byteSize": 255418,
+      "contentHash": "ef76e60e2d63f3ae4f3c04b3c61b382051041a76489f48b4524075d88bf8b7f1",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B007.svg",
+      "byteSize": 465188,
+      "contentHash": "f1a27a7a23ace746747d9f9d6e596ac2b86f81c1aaa0f0bb5213120f46a4cfb5",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B008.svg",
+      "byteSize": 615762,
+      "contentHash": "d683d1fc40c37afa4a829d4c2b1b170cbe4c0a332de1ea7390c92cd962dc5d5f",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B009.svg",
+      "byteSize": 518020,
+      "contentHash": "64884cf321b674fd3da6b35893fa83ccb5269be3a33901f7d2556de5e6a2c995",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B010.svg",
+      "byteSize": 224092,
+      "contentHash": "fc7855319369554ed663e7ecab33e44a43453e68755e7b969d44912dec51e9e8",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B011.svg",
+      "byteSize": 324269,
+      "contentHash": "5d60f695b5ea4813ec31359d8e38439b7f15049c798bec1c8c27692e59440dcd",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_B_B012.svg",
+      "byteSize": 246582,
+      "contentHash": "aca7136cadbcf1f3d26c2b71d15852238018019aed0b783f7ad4439322c9cad9",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_C_C001.svg",
+      "byteSize": 940134,
+      "contentHash": "f8a42ea6f204b3f8fb604a6afd62518a01bf6336bb19e802a045d45db243632b",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_C_C002.svg",
+      "byteSize": 725012,
+      "contentHash": "e49defcb545beb79749250a9fc55c071f7e09c78aef2553a4446e945003547fb",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_C_C003.svg",
+      "byteSize": 785599,
+      "contentHash": "c690ffd8589a57d52719121c33a3e5848dd1383dc6f1de984ec74ab8870ad6a1",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_C_C004.svg",
+      "byteSize": 551881,
+      "contentHash": "e5daa9596a5059328184019055c303a4b6e2da95326cdb11a72544da43ce3bac",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_C_C005.svg",
+      "byteSize": 576619,
+      "contentHash": "24a31c6c5cd66877edc43cbb3f5de8ab1b2e36931470e62123a8275b3cd4fcc8",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_C_C006.svg",
+      "byteSize": 1423659,
+      "contentHash": "067fbcb7c03fc741eefc116b2854d6fe89336a72abf7337d4f252065365e32e7",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_C_C007.svg",
+      "byteSize": 910131,
+      "contentHash": "e2de344cdb39664418df1ec8da7a2cb082813ea07aa9aa0799600642025cf3b7",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bg_C_C008.svg",
+      "byteSize": 707029,
+      "contentHash": "f909fb3805c0f6fec45c45d0400318433e2d48466dc9b77ad2120892c5d3c59e",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bigplan.js",
+      "byteSize": 57513,
+      "contentHash": "00bc5edc693d8196afc4196b728923bd62cd040eaa2f95a9930a86b8de9b8619",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/bigplan.jsx",
+      "byteSize": 61422,
+      "contentHash": "b325bbf1c2b873179a6f2d129e4d2a315cb13379413164dda1199c1ec1c6b989",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/callsheet.js",
+      "byteSize": 76446,
+      "contentHash": "63515b4a50560a459b65d5f04279a4b744c000d72a33044244fcfcac1d78c14b",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/callsheet.jsx",
+      "byteSize": 73453,
+      "contentHash": "6b93a6a8f7177b868e25f6e478fe7802b22ec002de2477b8f043784ca79e3541",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/components.js",
+      "byteSize": 78295,
+      "contentHash": "ca9bcbb13be15f4cb2f4a683cc71efb4bbab6f598ce33a3ef4c3845ccc5d58ba",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/components.jsx",
+      "byteSize": 67564,
+      "contentHash": "9e775b44c4357bc7613d6e5169040f8451c69e16003922509eeb75c68c4b090e",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/dashboard.js",
+      "byteSize": 90632,
+      "contentHash": "0991755f8c68a89f3064e9880c2ed82a3463774afa25879a6e9b1951e303b7a6",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/dashboard.jsx",
+      "byteSize": 86702,
+      "contentHash": "a71fdd66cf2d858e0303197e74ac059c06e3dd044fdd0ea19fa6b9f491594036",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/favicon.ico",
+      "byteSize": 1150,
+      "contentHash": "4223c13b50231113b3237570cc1484218a5aae8359c80574dd42faccedd1f459",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/film.png",
+      "byteSize": 4814,
+      "contentHash": "f2643e7c00ea337bc8e017ef439943838a68939a330f8a0b371c0c5669e1c27b",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/film.svg",
+      "byteSize": 1869,
+      "contentHash": "d1d298a722a3f7c7d2a12d3e309400db68cae787aeade17db5d8ac2bfcb3c812",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/girl.svg",
+      "byteSize": 115597,
+      "contentHash": "bc704084b9366ff7e651cd903cc45055049cb1bccb6b045ea2c1a6dbaaf60fb2",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/girl000.svg",
+      "byteSize": 115597,
+      "contentHash": "bc704084b9366ff7e651cd903cc45055049cb1bccb6b045ea2c1a6dbaaf60fb2",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/girl001.svg",
+      "byteSize": 54712,
+      "contentHash": "50ab996571b4bdb9b22d3bfc19a135a4fb873a5c8c4a5e2d5fd6370d91c5e8df",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/girl002.svg",
+      "byteSize": 291549,
+      "contentHash": "beec7d375d887a3cc66e7e0c63a48808453534de8af6d114a6e5d69d402d246a",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/girl003.svg",
+      "byteSize": 72279,
+      "contentHash": "a9948efe2fa686fed2360a694d99571f98e30c953f6aa815088d8e0e118c7ab5",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/girl004.svg",
+      "byteSize": 158121,
+      "contentHash": "65538a7374fe9c16a3919ee65a421bbe50d564c28bdd1d34cf651d633748649c",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/girl005.svg",
+      "byteSize": 204849,
+      "contentHash": "013a4168431d0f9855f79b94d8ab62c67e279bc6a29baa5cb26893e615f2af2c",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/girl006.svg",
+      "byteSize": 128672,
+      "contentHash": "0fea6431323ee00a856048d3ea79d74e1c109a3efa6de87504e86fc72c3300a2",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/girl007.svg",
+      "byteSize": 143906,
+      "contentHash": "21c8330f274280aa305b9b70c9de2abf652ddad0357d2570cb84cd87deca4519",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/hooks.js",
+      "byteSize": 28247,
+      "contentHash": "ec65efdd24e345bf1d52925ee587fe7e6760f156eb7a76492d2a60a48eba44e2",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/hooks.jsx",
+      "byteSize": 32104,
+      "contentHash": "0c8a1edaecc974b2530f6ac0ca78ce583fca4252aa240fcded287a16d81931a1",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/master.js",
+      "byteSize": 78239,
+      "contentHash": "165f156f78c506664abfca21b95a12dd4608bb66a5f929d6ec0ff38e8b6f246f",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/master.jsx",
+      "byteSize": 81898,
+      "contentHash": "46a36b849c5e0e4bcc252e26044501e3b6d3fac09f4ce79c190d41a35aa723b1",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/production.js",
+      "byteSize": 124634,
+      "contentHash": "ae2b773cd2e97952119496a5891d5bad418f8d1c000ffdb96038b8bf92799405",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/production.jsx",
+      "byteSize": 109037,
+      "contentHash": "e536138a5f01c70a6ef8f6cee55c584c904333ad41b8acdf2df090ae79302e78",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/reducer.js",
+      "byteSize": 61946,
+      "contentHash": "b0d6658e152c34e58f1571e7e0ed3fd9faba3e00201a2380c1e29e8808b30c58",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/reducer.jsx",
+      "byteSize": 72022,
+      "contentHash": "7c3ed06102d87c394c78d77fd21fa50cfbd3fbcac4d25ba01501fa7236670684",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/roles.js",
+      "byteSize": 83508,
+      "contentHash": "69b887d9c57f6921c2db697e15e97106291ae164024b8630032ae8b47a4f3d4b",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/roles.jsx",
+      "byteSize": 78960,
+      "contentHash": "c68bc30990dc88461cb1e14c1c3daf45205326ec4f96059ae5a4ba7722dc219c",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/style_f_smoke_test.html",
+      "byteSize": 11980,
+      "contentHash": "9117ddd199824208019c728327c8790eba91579e796a73a6eba24e71879f77ea",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/styles.css",
+      "byteSize": 304170,
+      "contentHash": "b73b7c3d1b1d07898054a33848b678cf2b2d9de036775eaa32aa7795b6d6698e",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/tab-preview.html",
+      "byteSize": 12703,
+      "contentHash": "00b875e1a7383ae3ff72a54cc480b7eae8acbae3354172d9f765c77e35e6a8ee",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/timetunnel.js",
+      "byteSize": 13942,
+      "contentHash": "50d2f4de908a6a7f057ff2e53a4f051fe29a9b7b5283e04c7609888eb45241a4",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/timetunnel.jsx",
+      "byteSize": 13010,
+      "contentHash": "1c62c79212ce3bf56d154003d5c8ae5cc58910e3f22d71a7b62ce72eb43e3913",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/vendor/babel.min.js",
+      "byteSize": 3139913,
+      "contentHash": "19e0d4fb80672e7bacd6e823c7d082954bcad022360e707bc908bfdeb8de08c2",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/vendor/chart.umd.min.js",
+      "byteSize": 208522,
+      "contentHash": "48444a82d4edcb5bec0f1965faacdde18d9c17db3063d042abada2f705c9f54a",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/vendor/esbuild",
+      "byteSize": 9859426,
+      "contentHash": "b81b084018b48549fced4d72ac6a9d820aec907aff4ec546aef4a8703fee8dcc",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/vendor/react-dom.production.min.js",
+      "byteSize": 131835,
+      "contentHash": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/static/vendor/react.production.min.js",
+      "byteSize": 10751,
+      "contentHash": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+      "hashKind": "raw"
+    },
+    {
+      "path": "assets/viewer/templates/index.html",
+      "byteSize": 8199,
+      "contentHash": "c44c5dc918be575b96f7721230d7e9a422a300984c3c2dc8584471ae4136df32",
+      "hashKind": "raw"
+    },
+    {
+      "path": "references/contracts.md",
+      "byteSize": 5784,
+      "contentHash": "08a0d4690566d910205624d4e1e75e554612d3e78819dccfbd44b72ba6fd3df4",
+      "hashKind": "raw"
+    },
+    {
+      "path": "references/拍摄期面板公式说明.md",
+      "byteSize": 14769,
+      "contentHash": "6b870774ebf2c392e5dcbe6e1a74eff64051b4125bfc55496a974cf3bbe2e6fb",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/amap_directions.py",
+      "byteSize": 1802,
+      "contentHash": "1d3703f27f7da36cd5b28b548ac70c79558c6b98056e1c608d61c51b4ceeb2b3",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/api_config.py",
+      "byteSize": 2081,
+      "contentHash": "367255c4fecf45188fabd399fe4db1976717b720216222d04173087b68d29ef4",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/clear_geocode_fail_cache.py",
+      "byteSize": 2198,
+      "contentHash": "682331b294bed24f9b681a14665facc2b2a54ebf9e5a39543d458502ff75941d",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/export_bigplan.py",
+      "byteSize": 13768,
+      "contentHash": "ad94ca1ddcbd3dcdf10ae17b416f5d6343183451adb35ea1b9fe667e33a31e31",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/export_callsheet.py",
+      "byteSize": 29507,
+      "contentHash": "6fe69450950fcfa9ad5affb50a2f232a51bb480126d48a78916c6a4f8038f16c",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/export_excel.py",
+      "byteSize": 42783,
+      "contentHash": "3bca0fcbad48860f8b4fcbbcad3760da9fda9b34cec50e404a9bd682e1a4d868",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/export_styles.py",
+      "byteSize": 3581,
+      "contentHash": "32286f0d9b63fbb172719cdea7961601cd210bebe7e4d47c632d515fa7a8c45c",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/export_synopsis.py",
+      "byteSize": 17145,
+      "contentHash": "6975eefbfd4707054e3e732de5e3e63dd8ad8357fba09d093c2f48a7de813334",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/import_workbook.py",
+      "byteSize": 34945,
+      "contentHash": "13c90fb19e4329d1c47318d042f02e6fa605fc9ba4e78a3a7ebc5d68d47b9685",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/launcher.py",
+      "byteSize": 31307,
+      "contentHash": "4bf7c7b4732d3c2a25e6c15e3246a2fddafa6817be6bc5d33a876fb1c251edfb",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/parse_availability.py",
+      "byteSize": 13055,
+      "contentHash": "03725edb22d57157790d44c9e5a4afd9126053aecbd227f6cdb1c385e713f34d",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/parse_crew.py",
+      "byteSize": 7926,
+      "contentHash": "eae8dc9f16c77f00ea2852721d3abdf034d3fd233d9561fe4bdaf415916dfb35",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/parse_day_report.py",
+      "byteSize": 16008,
+      "contentHash": "b3ea9f41626070dbd7a5253e771951791720ee898ff33b67f30a677850efa19b",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/poppler_bootstrap.py",
+      "byteSize": 5150,
+      "contentHash": "aea0de54c18f3309cbef0d2815781c6983354c3b813f64f245814f66dbb9ce04",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/run_viewer.py",
+      "byteSize": 91497,
+      "contentHash": "fbeb0c8d8cf5bac5954029ecff1ba2a07c8d6f30977abc18f8bb1bfb920f5715",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/versions.py",
+      "byteSize": 9304,
+      "contentHash": "cc8ef8a338bd6c4fa55012aadfc5c4209bfdc08a28a9131af16de030b12387ac",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/weather.py",
+      "byteSize": 21678,
+      "contentHash": "d2e3cb53e6056a8a570ab9ee0bbd7f7bcbf7844d12ca52a9bc061c2b39743c5b",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/workspace_common.py",
+      "byteSize": 3437,
+      "contentHash": "47826b29b3dd4bed1615838eb2b7d627bc4429e79d4b380fd8358254910ba097",
+      "hashKind": "raw"
+    },
+    {
+      "path": "scripts/workspace_context.py",
+      "byteSize": 4527,
+      "contentHash": "186b8c544b9cfc881408c7d0d4b9d4a66bb8984dac7c983a2b49ea7f2f2adc0f",
+      "hashKind": "raw"
+    },
+    {
+      "path": "template/模板/template_output.xlsx",
+      "byteSize": 16884,
+      "contentHash": "f342cabcf44dfff67420e5a5adad2ee2004b8ee539d7f338c4679148702c5d43",
+      "hashKind": "raw"
+    },
+    {
+      "path": "template/模板/template_qin.xlsx",
+      "byteSize": 18892,
+      "contentHash": "ec780a74adb17d3e311b66556e8c0b14fe9b7e201efa8006bf551bcf904385cd",
+      "hashKind": "raw"
+    },
+    {
+      "path": "workspace/production_reports.json",
+      "byteSize": 2,
+      "contentHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "hashKind": "raw"
+    },
+    {
+      "path": "workspace/role_schedule.json",
+      "byteSize": 17,
+      "contentHash": "e72e51ac644db924c581d1e7d79e1d57c3d56e8e81ac69315d13b43e8ddbc490",
+      "hashKind": "raw"
+    },
+    {
+      "path": "workspace/view_styles.json",
+      "byteSize": 101,
+      "contentHash": "6d07b74e40d68e5e7a7096ae5ba2abf9ef9b7b6858f9fc2deb5b6c58667a99ab",
+      "hashKind": "raw"
+    },
+    {
+      "path": "启动/启动工作台_Mac.command",
+      "byteSize": 864,
+      "contentHash": "ee75db5ada2f6fae6632c37da1394d93bb1ec8e6fe55389d6d2fe68c2ca172e3",
+      "hashKind": "raw"
+    },
+    {
+      "path": "启动/启动工作台_Windows.bat",
+      "byteSize": 1022,
+      "contentHash": "56aa1e83ca341a898ccea00e26ba964a72e6f473ca6c335e8d8278705bd3fbb9",
+      "hashKind": "raw"
+    }
+  ],
+  "payloadHash": "fa1bf5bdf926948c623ba2990cefa0eaa38aa031e15e92016ea76f2a77387dc3"
+}

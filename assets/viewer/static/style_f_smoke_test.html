@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>样式 F 烟雾测试 — 顶深底淡渐变</title>
+<script src="vendor/chart.umd.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; padding: 28px 32px; }
+h1 { font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #64748b; margin-bottom: 28px; }
+.row { display: grid; gap: 18px; margin-bottom: 18px; }
+.row-3 { grid-template-columns: repeat(3, 1fr); }
+.row-2 { grid-template-columns: repeat(2, 1fr); }
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 20px 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+.card-title { font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 2px; }
+.card-sub { font-size: 11px; color: #94a3b8; margin-bottom: 14px; }
+.canvas-wrap { height: 260px; position: relative; }
+.canvas-wrap.pie { height: 280px; }
+canvas { width: 100% !important; height: 100% !important; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #475569; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<h1>样式 F 烟雾测试 — 顶深底淡渐变</h1>
+<p class="subtitle">3 个柱状图 + 2 个扇形，全部使用 F 样式（顶深底淡渐变），假数据。</p>
+
+<div class="row row-3">
+  <!-- 图1：进度百分比 -->
+  <div class="card">
+    <div class="card-title">图1 · 拍摄进度</div>
+    <div class="card-sub">天数 / 场数 / 页数 / 剪辑</div>
+    <div class="canvas-wrap"><canvas id="bar1"></canvas></div>
+  </div>
+  <!-- 图2：场数+页数双刻度 -->
+  <div class="card">
+    <div class="card-title">图2 · 场数 & 页数对比</div>
+    <div class="card-sub">计划 vs 实拍（双刻度）</div>
+    <div class="canvas-wrap"><canvas id="bar2"></canvas></div>
+    <div class="legend" id="leg2"></div>
+  </div>
+  <!-- 图3：日均 -->
+  <div class="card">
+    <div class="card-title">图3 · 日均场数</div>
+    <div class="card-sub">计划日均 / 实际日均 / 未来需日均</div>
+    <div class="canvas-wrap"><canvas id="bar3"></canvas></div>
+    <div class="legend" id="leg3"></div>
+  </div>
+</div>
+
+<div class="row row-2">
+  <!-- 扇形1：演员状态 -->
+  <div class="card">
+    <div class="card-title">扇形1 · 演员档期状态</div>
+    <div class="card-sub">已确认 / 待确认 / 未联系</div>
+    <div class="canvas-wrap pie"><canvas id="pie1"></canvas></div>
+    <div class="legend" id="leg-pie1"></div>
+  </div>
+  <!-- 扇形2：场景状态 -->
+  <div class="card">
+    <div class="card-title">扇形2 · 场景勘景状态</div>
+    <div class="card-sub">已确认 / 备选 / 未勘</div>
+    <div class="canvas-wrap pie"><canvas id="pie2"></canvas></div>
+    <div class="legend" id="leg-pie2"></div>
+  </div>
+</div>
+
+<script>
+// ── 样式 F：顶深底淡渐变 ──────────────────────────────────
+function makeFadeGrad(ctx, canvasH, hex) {
+  var g = ctx.createLinearGradient(0, 0, 0, canvasH);
+  g.addColorStop(0,   hex + "ff");
+  g.addColorStop(1,   hex + "33");
+  return g;
+}
+
+// 自定义绘制插件（圆角 + 渐变覆盖）
+function makeFadePlugin(colorSets) {
+  return {
+    id: "fadePlugin",
+    afterDatasetsDraw(chart) {
+      var c = chart.ctx;
+      chart.data.datasets.forEach(function(ds, dsIdx) {
+        var meta = chart.getDatasetMeta(dsIdx);
+        var colors = colorSets[dsIdx];
+        meta.data.forEach(function(bar, barIdx) {
+          var props = bar.getProps(["x","y","width","height","base"], true);
+          var left = props.x - props.width / 2;
+          var by = props.y, bw = props.width, bh = props.base - props.y;
+          if (bh <= 0) return;
+          var r = 6;
+          var hex = Array.isArray(colors) ? colors[barIdx] : colors;
+          if (!hex) return;
+
+          c.save();
+          c.beginPath();
+          c.moveTo(left+r, by); c.lineTo(left+bw-r, by);
+          c.quadraticCurveTo(left+bw, by, left+bw, by+r);
+          c.lineTo(left+bw, by+bh); c.lineTo(left, by+bh);
+          c.lineTo(left, by+r);
+          c.quadraticCurveTo(left, by, left+r, by);
+          c.closePath(); c.clip();
+
+          // 渐变覆盖
+          var g = c.createLinearGradient(0, by, 0, by + bh);
+          g.addColorStop(0,   hex + "ff");
+          g.addColorStop(1,   hex + "33");
+          c.fillStyle = g;
+          c.fillRect(left, by, bw, bh);
+
+          c.restore();
+
+          // 数值标签
+          c.save();
+          c.font = "700 11px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif";
+          c.fillStyle = "#1e293b";
+          c.textAlign = "center";
+          c.textBaseline = "bottom";
+          var val = ds.data[barIdx];
+          if (val != null) c.fillText(val, props.x, by - 4);
+          c.restore();
+        });
+      });
+    }
+  };
+}
+
+function buildBar(id, labels, datasets, opts) {
+  var el = document.getElementById(id);
+  var ctx = el.getContext("2d");
+  var canvasH = el.offsetHeight || 260;
+  var colorSets = datasets.map(function(ds) { return ds.colors; });
+
+  var chartDatasets = datasets.map(function(ds) {
+    var bg = Array.isArray(ds.colors)
+      ? ds.colors.map(function(c) { return makeFadeGrad(ctx, canvasH, c); })
+      : [makeFadeGrad(ctx, canvasH, ds.colors)];
+    return {
+      label: ds.label,
+      data: ds.data,
+      yAxisID: ds.yAxisID || "y",
+      backgroundColor: bg,
+      borderColor: (Array.isArray(ds.colors) ? ds.colors : [ds.colors]).map(function(c){ return c+"99"; }),
+      borderWidth: 1.5,
+      borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 0, bottomRight: 0 },
+      borderSkipped: false,
+      barPercentage: 0.9,
+      categoryPercentage: opts.grouped ? 0.75 : 0.55,
+    };
+  });
+
+  var scales = {
+    x: {
+      grid: { display: false },
+      ticks: { font: { size: 11, weight: "500" }, color: "#64748b", maxRotation: 0 }
+    },
+    y: {
+      min: 0,
+      grid: { color: "rgba(0,0,0,0.04)", drawTicks: false },
+      ticks: { font: { size: 10 }, color: "#94a3b8", padding: 6 },
+      border: { display: false },
+      title: opts.yLabel ? { display: true, text: opts.yLabel, font: { size: 10 }, color: "#94a3b8" } : undefined,
+    }
+  };
+  if (opts.y1Label) {
+    scales.y1 = {
+      position: "right",
+      min: 0,
+      grid: { display: false },
+      ticks: { font: { size: 10 }, color: "#94a3b8", padding: 6 },
+      border: { display: false },
+      title: { display: true, text: opts.y1Label, font: { size: 10 }, color: "#94a3b8" },
+    };
+  }
+
+  new Chart(ctx, {
+    type: "bar",
+    data: { labels, datasets: chartDatasets },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales,
+    },
+    plugins: [makeFadePlugin(colorSets)]
+  });
+}
+
+// ── 图1：进度百分比 ──
+buildBar("bar1",
+  ["天数进度", "场数进度", "页数进度", "剪辑进度"],
+  [{ label: "完成%", data: [38, 22, 18, 9], colors: ["#60a5fa","#34d399","#f97316","#a78bfa"] }],
+  { yLabel: "%" }
+);
+
+// ── 图2：场数+页数双刻度 ──
+var bar2Colors = [["#93c5fd","#93c5fd"], ["#34d399","#34d399"], ["#a78bfa","#a78bfa"], ["#fb923c","#fb923c"]];
+buildBar("bar2",
+  ["场数", "页数"],
+  [
+    { label: "计划(场)", data: [120, null], colors: ["#93c5fd","#93c5fd"], yAxisID: "y" },
+    { label: "实拍(场)", data: [26,  null], colors: ["#34d399","#34d399"], yAxisID: "y" },
+    { label: "计划(页)", data: [null, 85.5], colors: ["#a78bfa","#a78bfa"], yAxisID: "y1" },
+    { label: "实拍(页)", data: [null, 18.5], colors: ["#fb923c","#fb923c"], yAxisID: "y1" },
+  ],
+  { grouped: true, yLabel: "场", y1Label: "页" }
+);
+// 图例
+(function(){
+  var items=[{c:"#93c5fd",l:"计划(场)"},{c:"#34d399",l:"实拍(场)"},{c:"#a78bfa",l:"计划(页)"},{c:"#fb923c",l:"实拍(页)"}];
+  var el=document.getElementById("leg2");
+  items.forEach(function(it){ el.innerHTML+='<div class="legend-item"><div class="legend-dot" style="background:'+it.c+'"></div>'+it.l+'</div>'; });
+})();
+
+// ── 图3：日均 ──
+buildBar("bar3",
+  ["计划日均", "实际日均", "未来需日均"],
+  [{ label: "场/天", data: [3.2, 2.1, 4.8], colors: ["#60a5fa","#34d399","#fb923c"] }],
+  { yLabel: "场/天" }
+);
+(function(){
+  var items=[{c:"#60a5fa",l:"计划日均"},{c:"#34d399",l:"实际日均"},{c:"#fb923c",l:"未来需日均"}];
+  var el=document.getElementById("leg3");
+  items.forEach(function(it){ el.innerHTML+='<div class="legend-item"><div class="legend-dot" style="background:'+it.c+'"></div>'+it.l+'</div>'; });
+})();
+
+// ── 扇形：F 样式 = 强对比径向渐变（内圈淡 → 外圈深），backgroundColor 设透明让渐变独立渲染 ──
+function hexToRgb(hex) {
+  var n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+var pieGradPlugin = {
+  id: "pieGrad",
+  afterDatasetsDraw: function(chart) {
+    var c = chart.ctx;
+    var meta = chart.getDatasetMeta(0);
+    if (!meta || !meta.data) return;
+    var colors = chart.data.datasets[0]._rawColors;
+    meta.data.forEach(function(arc, i) {
+      var hex = colors[i];
+      var rgb = hexToRgb(hex);
+      var cx = arc.x, cy = arc.y;
+      var inner = arc.innerRadius, outer = arc.outerRadius;
+
+      // 径向渐变：内圈极淡 → 外圈全深，对比拉到最大
+      var g = c.createRadialGradient(cx, cy, inner * 0.6, cx, cy, outer);
+      g.addColorStop(0,   "rgba(" + rgb + ",0.15)");  // 内圈几乎透明
+      g.addColorStop(0.4, "rgba(" + rgb + ",0.55)");  // 中间过渡
+      g.addColorStop(1,   "rgba(" + rgb + ",1)");     // 外圈完全不透明
+
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, outer, arc.startAngle, arc.endAngle);
+      c.arc(cx, cy, inner, arc.endAngle, arc.startAngle, true);
+      c.closePath();
+      c.clip();
+      c.fillStyle = g;
+      c.fillRect(cx - outer, cy - outer, outer * 2, outer * 2);
+      c.restore();
+    });
+  }
+};
+
+function buildPie(id, labels, data, colors, legendId) {
+  var el = document.getElementById(id);
+  var ctx = el.getContext("2d");
+  var rawData = data;
+
+  new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: colors.map(function(){ return "rgba(0,0,0,0)"; }), // 透明底，让 plugin 独立渲染
+        borderColor: "#ffffff",
+        borderWidth: 3,
+        hoverOffset: 14,
+        hoverBorderWidth: 3,
+        _rawColors: colors,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: "52%",
+      animation: { duration: 400 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "rgba(17,24,39,0.92)",
+          titleFont: { size: 13, weight: "bold" },
+          bodyFont: { size: 12 },
+          padding: 10,
+          callbacks: {
+            label: function(item) {
+              var total = rawData.reduce(function(a,b){return a+b;},0);
+              var pct = total ? Math.round(item.raw / total * 100) : 0;
+              return "  " + item.raw + " 个（" + pct + "%）";
+            }
+          }
+        }
+      }
+    },
+    plugins: [pieGradPlugin]
+  });
+
+  var leg = document.getElementById(legendId);
+  labels.forEach(function(l, i) {
+    leg.innerHTML += '<div class="legend-item"><div class="legend-dot" style="background:'+colors[i]+'"></div>'+l+' ('+data[i]+')</div>';
+  });
+}
+
+buildPie("pie1",
+  ["已确认", "待确认", "未联系"],
+  [8, 5, 3],
+  ["#34d399", "#f97316", "#94a3b8"],
+  "leg-pie1"
+);
+
+buildPie("pie2",
+  ["已确认", "备选", "未勘"],
+  [12, 7, 4],
+  ["#60a5fa", "#a78bfa", "#94a3b8"],
+  "leg-pie2"
+);
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+api_config.json
+Film_output/
+workspace/exports/*
+workspace/uploads/*
+.codebase-interview/

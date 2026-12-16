@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 3,
+  "installByDefault": false,
+  "presentation": {
+    "displayName": "影视统筹工作台",
+    "intro": "将传统的顺场表 Excel 升级为网页版多维表格，支持顺场表直接编辑、分场表与角色戏份表实时联动派生、大计划拖拽排期与状态跟踪，导出永远另存为带时间戳的新 xlsx。适合在影视项目中查看、编辑或重组统筹数据。",
+    "examples": [
+      "帮我打开工作台"
+    ],
+    "tags": [
+      "影视",
+      "统筹",
+      "顺场表",
+      "分场表",
+      "大计划",
+      "剧组排期"
+    ]
+  },
+  "organization": {
+    "memberships": [
+      {
+        "company": {
+          "id": "绝命循环-剧组",
+          "label": "大力胶",
+          "order": 80
+        },
+        "departments": [
+          {
+            "id": "万刀甲军火库",
+            "label": "万刀甲军火库",
+            "order": 10
+          }
+        ]
+      }
+    ],
+    "companies": [
+      {
+        "id": "绝命循环-剧组",
+        "label": "大力胶",
+        "order": 80
+      }
+    ],
+    "departments": [
+      {
+        "id": "万刀甲军火库",
+        "label": "万刀甲军火库",
+        "order": 10
+      }
+    ]
+  },
+  "lineage": {
+    "rootSkillId": "sk_f52d7a30-e2e2-4b9d-8773-d9da34a0ae82"
+  },
+  "publish": {
+    "skillId": "sk_f52d7a30-e2e2-4b9d-8773-d9da34a0ae82",
+    "publishedBundleHash": "b9d767fae065d0d6a01e13314aaf240a9e23fbed",
+    "publishedPayloadHash": "fa1bf5bdf926948c623ba2990cefa0eaa38aa031e15e92016ea76f2a77387dc3",
+    "installedMarketPayloadHash": "fa1bf5bdf926948c623ba2990cefa0eaa38aa031e15e92016ea76f2a77387dc3",
+    "installedLocalPayloadHash": "fa1bf5bdf926948c623ba2990cefa0eaa38aa031e15e92016ea76f2a77387dc3"
+  }
+}

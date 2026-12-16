@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>影视统筹工作台</title>
+    <link rel="icon" href="{{ url_for('static', filename='girl000.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v={{ range(10000,99999) | random }}">
+    <script>
+      (function () {
+        const bootStartedAt = Date.now();
+        const postLog = (event, detail) => {
+          const payload = {
+            event,
+            detail: detail || {},
+            href: location.href,
+            userAgent: navigator.userAgent,
+            msSinceBoot: Date.now() - bootStartedAt,
+          };
+          try {
+            fetch("/api/client_log", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+              keepalive: true,
+            }).catch(() => {});
+          } catch (_) {}
+          try { console.log("[client-log]", event, detail || {}); } catch (_) {}
+        };
+        window.__clientLog = postLog;
+        window.__cdnFallback = function (el, fallbackUrl, label) {
+          postLog("script-load-error", { label, url: el.src, fallbackUrl });
+          if (el.dataset.fallbackTried === "1" || !fallbackUrl) return;
+          el.dataset.fallbackTried = "1";
+          el.src = fallbackUrl;
+        };
+        window.__scriptOk = function (label, el) {
+          postLog("script-load-ok", { label, url: el && el.src });
+        };
+        window.addEventListener("error", (e) => {
+          const target = e.target;
+          if (target && target !== window && (target.src || target.href)) {
+            postLog("resource-error", {
+              tagName: target.tagName,
+              url: target.src || target.href,
+              outerHTML: (target.outerHTML || "").slice(0, 500),
+            });
+            return;
+          }
+          postLog("window-error", {
+            message: e.message,
+            filename: e.filename,
+            lineno: e.lineno,
+            colno: e.colno,
+            stack: e.error && e.error.stack,
+          });
+        }, true);
+        window.addEventListener("unhandledrejection", (e) => {
+          postLog("unhandled-rejection", {
+            reason: e.reason && (e.reason.stack || e.reason.message || String(e.reason)),
+          });
+        });
+        postLog("boot-html-loaded");
+      })();
+    </script>
+    <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"
+      onload="window.__scriptOk && window.__scriptOk('chartjs', this)"
+      onerror="window.__cdnFallback && window.__cdnFallback(this, 'https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js', 'chartjs')"></script>
+    <script crossorigin src="{{ url_for('static', filename='vendor/react.production.min.js') }}"
+      onload="window.__scriptOk && window.__scriptOk('react', this)"
+      onerror="window.__cdnFallback && window.__cdnFallback(this, 'https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js', 'react')"></script>
+    <script crossorigin src="{{ url_for('static', filename='vendor/react-dom.production.min.js') }}"
+      onload="window.__scriptOk && window.__scriptOk('react-dom', this)"
+      onerror="window.__cdnFallback && window.__cdnFallback(this, 'https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js', 'react-dom')"></script>
+    <script src="{{ url_for('static', filename='vendor/babel.min.js') }}"
+      onload="window.__scriptOk && window.__scriptOk('babel', this)"
+      onerror="window.__cdnFallback && window.__cdnFallback(this, 'https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js', 'babel')"></script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-loader">
+        <img class="boot-bg-img" src="" alt="">
+        <div class="boot-vignette"></div>
+        <div class="boot-stage">
+          <div class="boot-tag-top">FILM · PRODUCTION · WORKSPACE</div>
+          <div class="boot-mark">
+            <span class="boot-char">影</span>
+            <span class="boot-dot">·</span>
+            <span class="boot-char">统</span>
+            <div class="boot-shimmer"></div>
+          </div>
+          <div class="boot-tag-bottom">影视统筹工作台</div>
+          <div class="boot-progress"><span></span></div>
+          <div class="boot-text">正在加载工作台…</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var pool = [];
+        for (var i = 1; i <= 13; i++) pool.push({ src: "/static/bg_A_A" + String(i).padStart(3,"0") + ".svg", cls: "boot-bg-img bg-landscape" });
+        for (var i = 1; i <= 12; i++) pool.push({ src: "/static/bg_B_B" + String(i).padStart(3,"0") + ".svg", cls: "boot-bg-img bg-portrait" });
+        for (var i = 1; i <= 8;  i++) pool.push({ src: "/static/bg_C_C" + String(i).padStart(3,"0") + ".svg", cls: "boot-bg-img bg-landscape" });
+        for (var i = 1; i <= 6;  i++) pool.push({ src: "/background/D4/D" + String(i).padStart(3,"0") + ".webp", cls: "boot-bg-img bg-landscape" });
+        for (var i = 1; i <= 17; i++) pool.push({ src: "/background/E5/E" + String(i).padStart(3,"0") + ".webp", cls: "boot-bg-img bg-landscape" });
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        var img = document.querySelector(".boot-bg-img");
+        if (img) { img.src = pick.src; img.className = pick.cls; }
+        // 让静态 boot-loader 至少显示 2.5 秒，再让 React 接管
+        window.__bootReady = new Promise(function(resolve) { setTimeout(resolve, 2500); });
+      })();
+    </script>
+    {% set v = range(10000,99999) | random %}
+    {% if bundle_exists %}
+    <script src="{{ url_for('static', filename='reducer.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='hooks.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='components.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='master.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='bigplan.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='roles.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='production.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='timetunnel.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='callsheet.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='dashboard.js') }}?v={{ v }}"></script>
+    <script src="{{ url_for('static', filename='app.js') }}?v={{ v }}"></script>
+    {% else %}
+    <script type="text/babel" src="{{ url_for('static', filename='reducer.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='hooks.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='components.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='master.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='bigplan.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='roles.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='production.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='timetunnel.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='callsheet.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='dashboard.jsx') }}?v={{ v }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='app.jsx') }}?v={{ v }}"></script>
+    {% endif %}
+  </body>
+</html>
