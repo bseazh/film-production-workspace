@@ -206,10 +206,21 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
     }
     const groupData = e.dataTransfer.getData("application/x-group");
     if (groupData && groupData !== targetGroupId) {
-      // group dropped onto group — interpret as reorder before target group
-      const idx = schedule.groups.findIndex((g) => g.id === targetGroupId);
-      if (idx >= 0) {
-        dispatch({ type: "GROUP_REORDER", fromId: groupData, toIndex: idx });
+      const fromGroup = schedule.groups.find((g) => g.id === groupData);
+      const targetGroup = schedule.groups.find((g) => g.id === targetGroupId);
+      const sameDate = !!(fromGroup && targetGroup && fromGroup.date && fromGroup.date === targetGroup.date);
+      const sameSubGroup = !!(fromGroup && targetGroup &&
+        (fromGroup.tagId || "") === (targetGroup.tagId || "") &&
+        (fromGroup.subGroup || "") === (targetGroup.subGroup || ""));
+      if (sameDate && sameSubGroup) {
+        dispatch({ type: "GROUP_MERGE_INTO", fromId: groupData, targetId: targetGroupId });
+        if (onToast) onToast(`已自动合并同日同组（${targetGroup.date}${targetGroup.subGroup ? " · " + targetGroup.subGroup : ""}）`);
+      } else {
+        // group dropped onto group — interpret as reorder before target group
+        const idx = schedule.groups.findIndex((g) => g.id === targetGroupId);
+        if (idx >= 0) {
+          dispatch({ type: "GROUP_REORDER", fromId: groupData, toIndex: idx });
+        }
       }
       onDragEnd();
     }
@@ -832,7 +843,7 @@ function DayGroup({
       style={{ marginBottom: 0, opacity: isBeingDragged ? 0.4 : 1 }}
       onMouseEnter={() => { window.__fpwHoverGroupId = group.id; }}
       onMouseLeave={() => { if (window.__fpwHoverGroupId === group.id) window.__fpwHoverGroupId = undefined; }}
-      onDragOver={(e) => { if (draggingType === "scenes") { e.preventDefault(); setIsOver(true); } }}
+      onDragOver={(e) => { if (draggingType === "scenes" || draggingType === "group") { e.preventDefault(); setIsOver(true); } }}
       onDragLeave={() => setIsOver(false)}
       onDrop={(e) => { setIsOver(false); onGroupDrop(e); }}
     >

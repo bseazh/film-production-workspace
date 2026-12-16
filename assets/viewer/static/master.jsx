@@ -98,6 +98,33 @@ function MasterTable({ master, profile, setProfile, dispatch, onShowConfirm, sel
     });
   };
 
+  const [dragRowId, setDragRowId] = useState(null);
+  const [dragOverRowId, setDragOverRowId] = useState(null);
+
+  const onRowDragStart = (rowId, e) => {
+    setDragRowId(rowId);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/x-master-row", rowId);
+  };
+  const onRowDragOver = (targetRowId) => {
+    if (dragRowId && dragRowId !== targetRowId && dragOverRowId !== targetRowId) {
+      setDragOverRowId(targetRowId);
+    }
+  };
+  const onRowDrop = (targetRowId, e) => {
+    e.preventDefault();
+    const fromId = dragRowId || e.dataTransfer.getData("text/x-master-row");
+    setDragRowId(null);
+    setDragOverRowId(null);
+    if (fromId && targetRowId && fromId !== targetRowId) {
+      dispatch({ type: "REORDER_MASTER_ROW", fromId, targetId: targetRowId });
+    }
+  };
+  const onRowDragEnd = () => {
+    setDragRowId(null);
+    setDragOverRowId(null);
+  };
+
   // Index of the LAST sticky column in profile.columns. The status / 删场
   // columns insert right after it when showStatusColumns is on (销场 tab).
   const lastStickyIdxInProfile = useMemo(() => {
@@ -210,6 +237,12 @@ function MasterTable({ master, profile, setProfile, dispatch, onShowConfirm, sel
               dispatch={dispatch}
               statusInsertAfterIdx={lastStickyIdxInProfile}
               highlightStatus={highlightStatus}
+              dragRowId={dragRowId}
+              dragOverRowId={dragOverRowId}
+              onRowDragStart={onRowDragStart}
+              onRowDragOver={onRowDragOver}
+              onRowDrop={onRowDrop}
+              onRowDragEnd={onRowDragEnd}
             />
           ))}
         </tbody>
@@ -218,7 +251,7 @@ function MasterTable({ master, profile, setProfile, dispatch, onShowConfirm, sel
   );
 }
 
-function MasterRow({ row, rowIndex, columns, stickyCols, stickyLeftOf, roleAbbreviations, selection, onSetField, onToggleRole, onInsertRow, onToggleDiscard, onHardDelete, onCopyRow, onPasteRow, hasPasteRow, showStatusColumns = false, sceneState, plannedDate, groupId = null, dispatch, statusInsertAfterIdx = -1, highlightStatus = null }) {
+function MasterRow({ row, rowIndex, columns, stickyCols, stickyLeftOf, roleAbbreviations, selection, onSetField, onToggleRole, onInsertRow, onToggleDiscard, onHardDelete, onCopyRow, onPasteRow, hasPasteRow, showStatusColumns = false, sceneState, plannedDate, groupId = null, dispatch, statusInsertAfterIdx = -1, highlightStatus = null, dragRowId = null, dragOverRowId = null, onRowDragStart, onRowDragOver, onRowDrop, onRowDragEnd }) {
   const [showCtx, setShowCtx] = useState(null); // {x, y}
   const onContextMenu = (e) => {
     e.preventDefault();
@@ -274,8 +307,10 @@ function MasterRow({ row, rowIndex, columns, stickyCols, stickyLeftOf, roleAbbre
   return (
     <Fragment>
       <tr
-        className={[row.discarded ? "discarded" : "", row.isVirtual ? "row-virtual" : "", hlClass].filter(Boolean).join(" ")}
+        className={[row.discarded ? "discarded" : "", row.isVirtual ? "row-virtual" : "", hlClass, dragRowId === row.id ? "scene-dragging" : "", dragOverRowId === row.id ? "scene-drop-target" : ""].filter(Boolean).join(" ")}
         onContextMenu={onContextMenu}
+        onDragOver={(e) => { if (dragRowId) { e.preventDefault(); onRowDragOver && onRowDragOver(row.id); } }}
+        onDrop={(e) => onRowDrop && onRowDrop(row.id, e)}
         data-row-id={row.id}
       >
         <td
@@ -283,8 +318,17 @@ function MasterRow({ row, rowIndex, columns, stickyCols, stickyLeftOf, roleAbbre
           style={{ left: 0 }}
           onMouseDown={(e) => selection && selection.onRowHandleMouseDown(row.id, e)}
           onMouseEnter={() => selection && selection.onRowHandleEnter(row.id)}
-          title="点击选整行（Shift = 区间，⌘ = 加选） · 右键插入新行"
+          title="拖动 ⋮⋮ 调整行序 · 点击选整行（Shift = 区间，⌘ = 加选） · 右键插入新行"
         >
+          <span
+            className="row-drag-grip"
+            draggable
+            onMouseDown={(e) => e.stopPropagation()}
+            onDragStart={(e) => { e.stopPropagation(); onRowDragStart && onRowDragStart(row.id, e); }}
+            onDragEnd={onRowDragEnd}
+            style={{ cursor: "grab", marginRight: 3, opacity: 0.55, userSelect: "none" }}
+            title="拖拽调整行顺序"
+          >⋮⋮</span>
           <span className="rownum">{rowIndex + 1}</span>
         </td>
         {columns.map((col, idx) => {
@@ -1055,52 +1099,29 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
     }
     if (!srcGroupId) { setDragKey(null); return; }
     const isCrossGroup = srcGroupId !== targetSuperGroupId;
-    let next;
-    if (!isCrossGroup) {
-      // Reorder within same group
-      next = sceneGroups.map((sg) => {
-        if (sg.id !== srcGroupId) return sg;
-        const scenes = [...sg.scenes];
-        const fromIdx = scenes.indexOf(dragKey);
-        const toIdx = targetKey ? scenes.indexOf(targetKey) : scenes.length;
-        if (fromIdx < 0) return sg;
-        scenes.splice(fromIdx, 1);
-        scenes.splice(toIdx < 0 ? scenes.length : toIdx, 0, dragKey);
-        return { ...sg, scenes };
-      });
-    } else {
-      // Move scene from srcGroup to targetSuperGroupId, before targetKey
-      next = sceneGroups.map((sg) => {
-        if (sg.id === srcGroupId) return { ...sg, scenes: sg.scenes.filter((s) => s !== dragKey) };
-        if (sg.id === targetSuperGroupId) {
-          const scenes = [...sg.scenes];
-          const toIdx = targetKey ? scenes.indexOf(targetKey) : scenes.length;
-          scenes.splice(toIdx < 0 ? scenes.length : toIdx, 0, dragKey);
-          return { ...sg, scenes };
-        }
-        return sg;
-      });
+    if (isCrossGroup) {
+      // 仅允许组内拖拽调整顺序，不允许跨组拖拽
+      setDragKey(null);
+      return;
     }
+    const next = sceneGroups.map((sg) => {
+      if (sg.id !== srcGroupId) return sg;
+      const scenes = [...sg.scenes];
+      const fromIdx = scenes.indexOf(dragKey);
+      const toIdx = targetKey ? scenes.indexOf(targetKey) : scenes.length;
+      if (fromIdx < 0) return sg;
+      scenes.splice(fromIdx, 1);
+      scenes.splice(toIdx < 0 ? scenes.length : toIdx, 0, dragKey);
+      return { ...sg, scenes };
+    });
     dispatch({ type: "SET_SCENE_GROUPS", sceneGroups: next });
     setDragKey(null);
   };
 
-  // Drop scene onto super-group banner (cross-group, append to end)
+  // Drop scene onto super-group banner — disabled for cross-group drag
   const onDropOntoSuper = (targetSuperGroupId, e) => {
     e.preventDefault();
     setDragSuperOver(null);
-    if (!dragKey || !dispatch || !sceneGroups) return;
-    let srcGroupId = null;
-    for (const sg of sceneGroups) {
-      if (sg.scenes.includes(dragKey)) { srcGroupId = sg.id; break; }
-    }
-    if (!srcGroupId || srcGroupId === targetSuperGroupId) { setDragKey(null); return; }
-    const next = sceneGroups.map((sg) => {
-      if (sg.id === srcGroupId) return { ...sg, scenes: sg.scenes.filter((s) => s !== dragKey) };
-      if (sg.id === targetSuperGroupId) return { ...sg, scenes: [...sg.scenes, dragKey] };
-      return sg;
-    });
-    dispatch({ type: "SET_SCENE_GROUPS", sceneGroups: next });
     setDragKey(null);
   };
 
@@ -1307,13 +1328,13 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
                     >
                       <td colSpan={cols.length + 1} style={{ cursor: "pointer" }} title={open ? "点击折叠" : "点击展开"} onClick={() => toggle(g.key)}>
                         <span className="scene-order-btns always-visible" onClick={(e) => e.stopPropagation()}>
-                          <button className="scene-order-btn drag-handle" title="拖拽排序（可跨分组）">
+                          <span className="scene-order-btn drag-handle" title="组内拖拽排序" style={{ cursor: "grab" }}>
                             <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor">
                               <circle cx="3" cy="2.5" r="1.2"/><circle cx="7" cy="2.5" r="1.2"/>
                               <circle cx="3" cy="7" r="1.2"/><circle cx="7" cy="7" r="1.2"/>
                               <circle cx="3" cy="11.5" r="1.2"/><circle cx="7" cy="11.5" r="1.2"/>
                             </svg>
-                          </button>
+                          </span>
                         </span>
                         <span className={`banner-toggle ${open ? "" : "collapsed"}`}>▼</span>
                         <span className="banner-name">{g.key}</span>
@@ -1447,13 +1468,13 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
                         >
                           <td colSpan={cols.length + 1} style={{ cursor: "pointer" }}>
                             <span className="scene-order-btns always-visible" onClick={(e) => e.stopPropagation()}>
-                              <button className="scene-order-btn drag-handle" title="拖拽调整分组顺序">
+                              <span className="scene-order-btn drag-handle" title="拖拽调整分组顺序" style={{ cursor: "grab" }}>
                                 <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor">
                                   <circle cx="3" cy="2.5" r="1.2"/><circle cx="7" cy="2.5" r="1.2"/>
                                   <circle cx="3" cy="7" r="1.2"/><circle cx="7" cy="7" r="1.2"/>
                                   <circle cx="3" cy="11.5" r="1.2"/><circle cx="7" cy="11.5" r="1.2"/>
                                 </svg>
-                              </button>
+                              </span>
                             </span>
                             <span className={`banner-toggle ${isOpen ? "" : "collapsed"}`} onClick={() => toggleSuper(sg.id)}>▼</span>
                             {renamingId === sg.id ? (

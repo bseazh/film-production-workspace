@@ -188,9 +188,18 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
     }
     const groupData = e.dataTransfer.getData("application/x-group");
     if (groupData && groupData !== targetGroupId) {
-      const idx = schedule.groups.findIndex((g) => g.id === targetGroupId);
-      if (idx >= 0) {
-        dispatch({ type: "GROUP_REORDER", fromId: groupData, toIndex: idx });
+      const fromGroup = schedule.groups.find((g) => g.id === groupData);
+      const targetGroup = schedule.groups.find((g) => g.id === targetGroupId);
+      const sameDate = !!(fromGroup && targetGroup && fromGroup.date && fromGroup.date === targetGroup.date);
+      const sameSubGroup = !!(fromGroup && targetGroup && (fromGroup.tagId || "") === (targetGroup.tagId || "") && (fromGroup.subGroup || "") === (targetGroup.subGroup || ""));
+      if (sameDate && sameSubGroup) {
+        dispatch({ type: "GROUP_MERGE_INTO", fromId: groupData, targetId: targetGroupId });
+        if (onToast) onToast(`\u5DF2\u81EA\u52A8\u5408\u5E76\u540C\u65E5\u540C\u7EC4\uFF08${targetGroup.date}${targetGroup.subGroup ? " \xB7 " + targetGroup.subGroup : ""}\uFF09`);
+      } else {
+        const idx = schedule.groups.findIndex((g) => g.id === targetGroupId);
+        if (idx >= 0) {
+          dispatch({ type: "GROUP_REORDER", fromId: groupData, toIndex: idx });
+        }
       }
       onDragEnd();
     }
@@ -758,7 +767,7 @@ function DayGroup({
         if (window.__fpwHoverGroupId === group.id) window.__fpwHoverGroupId = void 0;
       },
       onDragOver: (e) => {
-        if (draggingType === "scenes") {
+        if (draggingType === "scenes" || draggingType === "group") {
           e.preventDefault();
           setIsOver(true);
         }

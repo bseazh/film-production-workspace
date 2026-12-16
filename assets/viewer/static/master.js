@@ -84,6 +84,31 @@ function MasterTable({ master, profile, setProfile, dispatch, onShowConfirm, sel
       ]
     });
   };
+  const [dragRowId, setDragRowId] = useState(null);
+  const [dragOverRowId, setDragOverRowId] = useState(null);
+  const onRowDragStart = (rowId, e) => {
+    setDragRowId(rowId);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/x-master-row", rowId);
+  };
+  const onRowDragOver = (targetRowId) => {
+    if (dragRowId && dragRowId !== targetRowId && dragOverRowId !== targetRowId) {
+      setDragOverRowId(targetRowId);
+    }
+  };
+  const onRowDrop = (targetRowId, e) => {
+    e.preventDefault();
+    const fromId = dragRowId || e.dataTransfer.getData("text/x-master-row");
+    setDragRowId(null);
+    setDragOverRowId(null);
+    if (fromId && targetRowId && fromId !== targetRowId) {
+      dispatch({ type: "REORDER_MASTER_ROW", fromId, targetId: targetRowId });
+    }
+  };
+  const onRowDragEnd = () => {
+    setDragRowId(null);
+    setDragOverRowId(null);
+  };
   const lastStickyIdxInProfile = useMemo(() => {
     if (!stickyCols.length) return -1;
     let last = -1;
@@ -162,11 +187,17 @@ function MasterTable({ master, profile, setProfile, dispatch, onShowConfirm, sel
       groupId: groupIdByRowId.get(row.id) || null,
       dispatch,
       statusInsertAfterIdx: lastStickyIdxInProfile,
-      highlightStatus
+      highlightStatus,
+      dragRowId,
+      dragOverRowId,
+      onRowDragStart,
+      onRowDragOver,
+      onRowDrop,
+      onRowDragEnd
     }
   )))));
 }
-function MasterRow({ row, rowIndex, columns, stickyCols, stickyLeftOf, roleAbbreviations, selection, onSetField, onToggleRole, onInsertRow, onToggleDiscard, onHardDelete, onCopyRow, onPasteRow, hasPasteRow, showStatusColumns = false, sceneState, plannedDate, groupId = null, dispatch, statusInsertAfterIdx = -1, highlightStatus = null }) {
+function MasterRow({ row, rowIndex, columns, stickyCols, stickyLeftOf, roleAbbreviations, selection, onSetField, onToggleRole, onInsertRow, onToggleDiscard, onHardDelete, onCopyRow, onPasteRow, hasPasteRow, showStatusColumns = false, sceneState, plannedDate, groupId = null, dispatch, statusInsertAfterIdx = -1, highlightStatus = null, dragRowId = null, dragOverRowId = null, onRowDragStart, onRowDragOver, onRowDrop, onRowDragEnd }) {
   const [showCtx, setShowCtx] = useState(null);
   const onContextMenu = (e) => {
     e.preventDefault();
@@ -215,8 +246,15 @@ function MasterRow({ row, rowIndex, columns, stickyCols, stickyLeftOf, roleAbbre
   return /* @__PURE__ */ React.createElement(Fragment, null, /* @__PURE__ */ React.createElement(
     "tr",
     {
-      className: [row.discarded ? "discarded" : "", row.isVirtual ? "row-virtual" : "", hlClass].filter(Boolean).join(" "),
+      className: [row.discarded ? "discarded" : "", row.isVirtual ? "row-virtual" : "", hlClass, dragRowId === row.id ? "scene-dragging" : "", dragOverRowId === row.id ? "scene-drop-target" : ""].filter(Boolean).join(" "),
       onContextMenu,
+      onDragOver: (e) => {
+        if (dragRowId) {
+          e.preventDefault();
+          onRowDragOver && onRowDragOver(row.id);
+        }
+      },
+      onDrop: (e) => onRowDrop && onRowDrop(row.id, e),
       "data-row-id": row.id
     },
     /* @__PURE__ */ React.createElement(
@@ -226,8 +264,24 @@ function MasterRow({ row, rowIndex, columns, stickyCols, stickyLeftOf, roleAbbre
         style: { left: 0 },
         onMouseDown: (e) => selection && selection.onRowHandleMouseDown(row.id, e),
         onMouseEnter: () => selection && selection.onRowHandleEnter(row.id),
-        title: "\u70B9\u51FB\u9009\u6574\u884C\uFF08Shift = \u533A\u95F4\uFF0C\u2318 = \u52A0\u9009\uFF09 \xB7 \u53F3\u952E\u63D2\u5165\u65B0\u884C"
+        title: "\u62D6\u52A8 \u22EE\u22EE \u8C03\u6574\u884C\u5E8F \xB7 \u70B9\u51FB\u9009\u6574\u884C\uFF08Shift = \u533A\u95F4\uFF0C\u2318 = \u52A0\u9009\uFF09 \xB7 \u53F3\u952E\u63D2\u5165\u65B0\u884C"
       },
+      /* @__PURE__ */ React.createElement(
+        "span",
+        {
+          className: "row-drag-grip",
+          draggable: true,
+          onMouseDown: (e) => e.stopPropagation(),
+          onDragStart: (e) => {
+            e.stopPropagation();
+            onRowDragStart && onRowDragStart(row.id, e);
+          },
+          onDragEnd: onRowDragEnd,
+          style: { cursor: "grab", marginRight: 3, opacity: 0.55, userSelect: "none" },
+          title: "\u62D6\u62FD\u8C03\u6574\u884C\u987A\u5E8F"
+        },
+        "\u22EE\u22EE"
+      ),
       /* @__PURE__ */ React.createElement("span", { className: "rownum" }, rowIndex + 1)
     ),
     columns.map((col, idx) => {
@@ -1023,54 +1077,26 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
       return;
     }
     const isCrossGroup = srcGroupId !== targetSuperGroupId;
-    let next;
-    if (!isCrossGroup) {
-      next = sceneGroups.map((sg) => {
-        if (sg.id !== srcGroupId) return sg;
-        const scenes = [...sg.scenes];
-        const fromIdx = scenes.indexOf(dragKey);
-        const toIdx = targetKey ? scenes.indexOf(targetKey) : scenes.length;
-        if (fromIdx < 0) return sg;
-        scenes.splice(fromIdx, 1);
-        scenes.splice(toIdx < 0 ? scenes.length : toIdx, 0, dragKey);
-        return { ...sg, scenes };
-      });
-    } else {
-      next = sceneGroups.map((sg) => {
-        if (sg.id === srcGroupId) return { ...sg, scenes: sg.scenes.filter((s) => s !== dragKey) };
-        if (sg.id === targetSuperGroupId) {
-          const scenes = [...sg.scenes];
-          const toIdx = targetKey ? scenes.indexOf(targetKey) : scenes.length;
-          scenes.splice(toIdx < 0 ? scenes.length : toIdx, 0, dragKey);
-          return { ...sg, scenes };
-        }
-        return sg;
-      });
+    if (isCrossGroup) {
+      setDragKey(null);
+      return;
     }
+    const next = sceneGroups.map((sg) => {
+      if (sg.id !== srcGroupId) return sg;
+      const scenes = [...sg.scenes];
+      const fromIdx = scenes.indexOf(dragKey);
+      const toIdx = targetKey ? scenes.indexOf(targetKey) : scenes.length;
+      if (fromIdx < 0) return sg;
+      scenes.splice(fromIdx, 1);
+      scenes.splice(toIdx < 0 ? scenes.length : toIdx, 0, dragKey);
+      return { ...sg, scenes };
+    });
     dispatch({ type: "SET_SCENE_GROUPS", sceneGroups: next });
     setDragKey(null);
   };
   const onDropOntoSuper = (targetSuperGroupId, e) => {
     e.preventDefault();
     setDragSuperOver(null);
-    if (!dragKey || !dispatch || !sceneGroups) return;
-    let srcGroupId = null;
-    for (const sg of sceneGroups) {
-      if (sg.scenes.includes(dragKey)) {
-        srcGroupId = sg.id;
-        break;
-      }
-    }
-    if (!srcGroupId || srcGroupId === targetSuperGroupId) {
-      setDragKey(null);
-      return;
-    }
-    const next = sceneGroups.map((sg) => {
-      if (sg.id === srcGroupId) return { ...sg, scenes: sg.scenes.filter((s) => s !== dragKey) };
-      if (sg.id === targetSuperGroupId) return { ...sg, scenes: [...sg.scenes, dragKey] };
-      return sg;
-    });
-    dispatch({ type: "SET_SCENE_GROUPS", sceneGroups: next });
     setDragKey(null);
   };
   const onSuperDragStart = (sgId, e) => {
@@ -1267,7 +1293,7 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
           onDragLeave: () => onDragLeave(g.key),
           onDrop: (e) => onDrop(g.key, sgId, e)
         },
-        /* @__PURE__ */ React.createElement("td", { colSpan: cols.length + 1, style: { cursor: "pointer" }, title: open ? "\u70B9\u51FB\u6298\u53E0" : "\u70B9\u51FB\u5C55\u5F00", onClick: () => toggle(g.key) }, /* @__PURE__ */ React.createElement("span", { className: "scene-order-btns always-visible", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn drag-handle", title: "\u62D6\u62FD\u6392\u5E8F\uFF08\u53EF\u8DE8\u5206\u7EC4\uFF09" }, /* @__PURE__ */ React.createElement("svg", { width: "10", height: "14", viewBox: "0 0 10 14", fill: "currentColor" }, /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "2.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "2.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "7", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "7", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "11.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "11.5", r: "1.2" })))), /* @__PURE__ */ React.createElement("span", { className: `banner-toggle ${open ? "" : "collapsed"}` }, "\u25BC"), /* @__PURE__ */ React.createElement("span", { className: "banner-name" }, g.key), /* @__PURE__ */ React.createElement("span", { className: "banner-stats" }, g.rows.length, "\u573A / ", pageStr, "\u9875", " \xB7 ", stats.byTodStr, "  \xB7  ", stats.byIoStr), /* @__PURE__ */ React.createElement("span", { className: "scene-order-btns", onClick: (e) => e.stopPropagation() }, sceneGroups && sceneGroups.length > 1 && sceneGroups.filter((sg) => sg.id !== sgId).map((targetSg) => /* @__PURE__ */ React.createElement("button", { key: targetSg.id, className: "scene-order-btn scene-move-group-btn", title: `\u79FB\u5165\u300C${targetSg.name}\u300D`, onClick: () => moveSceneToGroup(g.key, targetSg.id) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "2,4 6,8 10,4" }), /* @__PURE__ */ React.createElement("line", { x1: "6", y1: "1", x2: "6", y2: "8" }), /* @__PURE__ */ React.createElement("line", { x1: "2", y1: "11", x2: "10", y2: "11" })))), /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn", title: "\u7F6E\u9876", onClick: () => moveScene(g.key, "top", sgId) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("line", { x1: "2", y1: "1.5", x2: "10", y2: "1.5" }), /* @__PURE__ */ React.createElement("polyline", { points: "4,5 6,3 8,5" }), /* @__PURE__ */ React.createElement("line", { x1: "6", y1: "3", x2: "6", y2: "10.5" }))), /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn", title: "\u4E0A\u79FB", onClick: () => moveScene(g.key, "up", sgId) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "3,7.5 6,4 9,7.5" }))), /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn", title: "\u4E0B\u79FB", onClick: () => moveScene(g.key, "down", sgId) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "3,4.5 6,8 9,4.5" }))), /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn", title: "\u7F6E\u5E95", onClick: () => moveScene(g.key, "bot", sgId) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("line", { x1: "2", y1: "10.5", x2: "10", y2: "10.5" }), /* @__PURE__ */ React.createElement("polyline", { points: "4,7 6,9 8,7" }), /* @__PURE__ */ React.createElement("line", { x1: "6", y1: "9", x2: "6", y2: "1.5" })))))
+        /* @__PURE__ */ React.createElement("td", { colSpan: cols.length + 1, style: { cursor: "pointer" }, title: open ? "\u70B9\u51FB\u6298\u53E0" : "\u70B9\u51FB\u5C55\u5F00", onClick: () => toggle(g.key) }, /* @__PURE__ */ React.createElement("span", { className: "scene-order-btns always-visible", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("span", { className: "scene-order-btn drag-handle", title: "\u7EC4\u5185\u62D6\u62FD\u6392\u5E8F", style: { cursor: "grab" } }, /* @__PURE__ */ React.createElement("svg", { width: "10", height: "14", viewBox: "0 0 10 14", fill: "currentColor" }, /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "2.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "2.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "7", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "7", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "11.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "11.5", r: "1.2" })))), /* @__PURE__ */ React.createElement("span", { className: `banner-toggle ${open ? "" : "collapsed"}` }, "\u25BC"), /* @__PURE__ */ React.createElement("span", { className: "banner-name" }, g.key), /* @__PURE__ */ React.createElement("span", { className: "banner-stats" }, g.rows.length, "\u573A / ", pageStr, "\u9875", " \xB7 ", stats.byTodStr, "  \xB7  ", stats.byIoStr), /* @__PURE__ */ React.createElement("span", { className: "scene-order-btns", onClick: (e) => e.stopPropagation() }, sceneGroups && sceneGroups.length > 1 && sceneGroups.filter((sg) => sg.id !== sgId).map((targetSg) => /* @__PURE__ */ React.createElement("button", { key: targetSg.id, className: "scene-order-btn scene-move-group-btn", title: `\u79FB\u5165\u300C${targetSg.name}\u300D`, onClick: () => moveSceneToGroup(g.key, targetSg.id) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "2,4 6,8 10,4" }), /* @__PURE__ */ React.createElement("line", { x1: "6", y1: "1", x2: "6", y2: "8" }), /* @__PURE__ */ React.createElement("line", { x1: "2", y1: "11", x2: "10", y2: "11" })))), /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn", title: "\u7F6E\u9876", onClick: () => moveScene(g.key, "top", sgId) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("line", { x1: "2", y1: "1.5", x2: "10", y2: "1.5" }), /* @__PURE__ */ React.createElement("polyline", { points: "4,5 6,3 8,5" }), /* @__PURE__ */ React.createElement("line", { x1: "6", y1: "3", x2: "6", y2: "10.5" }))), /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn", title: "\u4E0A\u79FB", onClick: () => moveScene(g.key, "up", sgId) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "3,7.5 6,4 9,7.5" }))), /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn", title: "\u4E0B\u79FB", onClick: () => moveScene(g.key, "down", sgId) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "3,4.5 6,8 9,4.5" }))), /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn", title: "\u7F6E\u5E95", onClick: () => moveScene(g.key, "bot", sgId) }, /* @__PURE__ */ React.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("line", { x1: "2", y1: "10.5", x2: "10", y2: "10.5" }), /* @__PURE__ */ React.createElement("polyline", { points: "4,7 6,9 8,7" }), /* @__PURE__ */ React.createElement("line", { x1: "6", y1: "9", x2: "6", y2: "1.5" })))))
       ), open && g.rows.map((r, rIdx) => /* @__PURE__ */ React.createElement("tr", { key: r.id, "data-row-id": r.id, className: [r.discarded ? "discarded" : "", r.isVirtual ? "row-virtual" : ""].filter(Boolean).join(" ") }, /* @__PURE__ */ React.createElement(
         "td",
         {
@@ -1361,7 +1387,7 @@ function GroupedReadonlyTable({ master, profile, mode, defaultExpanded, viewKey,
             if (dragKey) onDropOntoSuper(sg.id, e);
           }
         },
-        /* @__PURE__ */ React.createElement("td", { colSpan: cols.length + 1, style: { cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { className: "scene-order-btns always-visible", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { className: "scene-order-btn drag-handle", title: "\u62D6\u62FD\u8C03\u6574\u5206\u7EC4\u987A\u5E8F" }, /* @__PURE__ */ React.createElement("svg", { width: "10", height: "14", viewBox: "0 0 10 14", fill: "currentColor" }, /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "2.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "2.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "7", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "7", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "11.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "11.5", r: "1.2" })))), /* @__PURE__ */ React.createElement("span", { className: `banner-toggle ${isOpen ? "" : "collapsed"}`, onClick: () => toggleSuper(sg.id) }, "\u25BC"), renamingId === sg.id ? /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("td", { colSpan: cols.length + 1, style: { cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { className: "scene-order-btns always-visible", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("span", { className: "scene-order-btn drag-handle", title: "\u62D6\u62FD\u8C03\u6574\u5206\u7EC4\u987A\u5E8F", style: { cursor: "grab" } }, /* @__PURE__ */ React.createElement("svg", { width: "10", height: "14", viewBox: "0 0 10 14", fill: "currentColor" }, /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "2.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "2.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "7", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "7", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "3", cy: "11.5", r: "1.2" }), /* @__PURE__ */ React.createElement("circle", { cx: "7", cy: "11.5", r: "1.2" })))), /* @__PURE__ */ React.createElement("span", { className: `banner-toggle ${isOpen ? "" : "collapsed"}`, onClick: () => toggleSuper(sg.id) }, "\u25BC"), renamingId === sg.id ? /* @__PURE__ */ React.createElement(
           "input",
           {
             ref: renameInputRef,

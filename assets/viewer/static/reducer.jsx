@@ -422,6 +422,20 @@ function flattenSceneOrder(sceneGroups) {
   return sceneGroups.flatMap((g) => g.scenes || []);
 }
 
+function sortBySubsceneThenJiChang(rs) {
+  const baseSorted = sortByJiChang(rs);
+  return [...baseSorted].sort((a, b) => {
+    const sa = String(a.fields.subscene || "").trim();
+    const sb = String(b.fields.subscene || "").trim();
+    if (sa !== sb) {
+      if (!sa) return 1;
+      if (!sb) return -1;
+      return sa.localeCompare(sb, "zh");
+    }
+    return 0;
+  });
+}
+
 // Derive: rows grouped by 场景, respecting sceneGroups structure.
 // Returns groups with extra field: superGroupId (which big-group this scene belongs to).
 function groupByScene(rows, sceneGroups) {
@@ -449,7 +463,7 @@ function groupByScene(rows, sceneGroups) {
   }
   const groups = [...map.entries()].map(([key, rs]) => ({
     key,
-    rows: sortByJiChang(rs),
+    rows: sortBySubsceneThenJiChang(rs),
     pagesInt: sumPages(rs),
     isOS: false,
     isDiscarded: false,
@@ -858,6 +872,19 @@ function reducer(state, action) {
         schedule: { ...next.schedule, groups, sceneState },
       };
     }
+    case "REORDER_MASTER_ROW": {
+      const { fromId, targetId } = action;
+      if (!fromId || !targetId || fromId === targetId) return state;
+      const rows = [...state.master.rows];
+      const fromIdx = rows.findIndex((r) => r.id === fromId);
+      const toIdx = rows.findIndex((r) => r.id === targetId);
+      if (fromIdx < 0 || toIdx < 0) return state;
+      const next = pushUndo(state);
+      const nextRows = [...next.master.rows];
+      const [moved] = nextRows.splice(fromIdx, 1);
+      nextRows.splice(toIdx, 0, moved);
+      return { ...next, master: { ...next.master, rows: nextRows } };
+    }
     case "INSERT_SCENE_INTO_GROUP": {
       // BigPlan right-click: create a new master row AND insert into a group at pos.
       const { groupId, beforeSceneId = null, inherit = {} } = action;
@@ -1093,6 +1120,27 @@ function reducer(state, action) {
       const insertAt = toIndex > fromIdx ? toIndex - 1 : toIndex;
       groups.splice(insertAt, 0, moved);
       return { ...next, schedule: { ...next.schedule, groups } };
+    }
+    case "GROUP_MERGE_INTO": {
+      const { fromId, targetId } = action;
+      if (!fromId || !targetId || fromId === targetId) return state;
+      const groups = state.schedule.groups;
+      const fromGroup = groups.find((g) => g.id === fromId);
+      const targetGroup = groups.find((g) => g.id === targetId);
+      if (!fromGroup || !targetGroup) return state;
+      const next = pushUndo(state);
+      const existing = new Set(targetGroup.sceneIds || []);
+      const mergedIds = [...(targetGroup.sceneIds || [])];
+      for (const sid of (fromGroup.sceneIds || [])) {
+        if (!existing.has(sid)) {
+          existing.add(sid);
+          mergedIds.push(sid);
+        }
+      }
+      const nextGroups = next.schedule.groups
+        .map((g) => (g.id === targetId ? { ...g, sceneIds: mergedIds } : g))
+        .filter((g) => g.id !== fromId);
+      return { ...next, schedule: { ...next.schedule, groups: nextGroups } };
     }
 
     case "TAG_ADD": {
