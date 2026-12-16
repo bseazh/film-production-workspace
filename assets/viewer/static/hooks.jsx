@@ -687,13 +687,45 @@ function useDebouncedSave(state, profile) {
     lastScheduleRef.current = state.schedule;
 
     if (scheduleTimer.current) clearTimeout(scheduleTimer.current);
+    const payload = state.schedule;
     scheduleTimer.current = setTimeout(async () => {
+      scheduleTimer.current = null;
       setSaving(true);
-      try { await apiPost("/api/schedule", state.schedule); } catch {}
+      try { await apiPost("/api/schedule", payload); } catch {}
       setSaving(false);
     }, SAVE_DEBOUNCE_MS);
-    return () => scheduleTimer.current && clearTimeout(scheduleTimer.current);
+    return () => {
+      if (scheduleTimer.current) {
+        clearTimeout(scheduleTimer.current);
+        scheduleTimer.current = null;
+      }
+    };
   }, [state.schedule, profile]);
+
+  useEffect(() => {
+    if (!profile) return;
+    const flushPending = () => {
+      if (scheduleTimer.current && lastScheduleRef.current) {
+        clearTimeout(scheduleTimer.current);
+        scheduleTimer.current = null;
+        try {
+          fetch("/api/schedule", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(lastScheduleRef.current),
+            keepalive: true,
+          }).catch(() => {});
+        } catch {}
+      }
+    };
+    window.addEventListener("beforeunload", flushPending);
+    const onVis = () => { if (document.visibilityState === "hidden") flushPending(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("beforeunload", flushPending);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [profile]);
 
   useEffect(() => {
     if (!profile) return;

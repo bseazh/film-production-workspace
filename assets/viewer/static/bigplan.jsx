@@ -194,6 +194,23 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
     setDragOverInsertIdx(null);
   };
 
+  const isSameDateAndTag = (a, b) => {
+    if (!a || !b || !a.date || a.date !== b.date) return false;
+    const keyOf = (g) => {
+      if (g.tagId) {
+        const t = tagsById.get(g.tagId);
+        return t ? `id:${g.tagId}|name:${t.name}` : `id:${g.tagId}`;
+      }
+      return g.subGroup ? `name:${g.subGroup}` : "";
+    };
+    const ka = keyOf(a);
+    const kb = keyOf(b);
+    if (ka === kb) return true;
+    const na = (a.tagId && tagsById.get(a.tagId)?.name) || a.subGroup || "";
+    const nb = (b.tagId && tagsById.get(b.tagId)?.name) || b.subGroup || "";
+    return na === nb;
+  };
+
   // Drop scenes onto a group (whole group banner)
   const onGroupDrop = (e, targetGroupId) => {
     e.preventDefault();
@@ -208,13 +225,10 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
     if (groupData && groupData !== targetGroupId) {
       const fromGroup = schedule.groups.find((g) => g.id === groupData);
       const targetGroup = schedule.groups.find((g) => g.id === targetGroupId);
-      const sameDate = !!(fromGroup && targetGroup && fromGroup.date && fromGroup.date === targetGroup.date);
-      const sameSubGroup = !!(fromGroup && targetGroup &&
-        (fromGroup.tagId || "") === (targetGroup.tagId || "") &&
-        (fromGroup.subGroup || "") === (targetGroup.subGroup || ""));
-      if (sameDate && sameSubGroup) {
+      if (isSameDateAndTag(fromGroup, targetGroup)) {
         dispatch({ type: "GROUP_MERGE_INTO", fromId: groupData, targetId: targetGroupId });
-        if (onToast) onToast(`已自动合并同日同组（${targetGroup.date}${targetGroup.subGroup ? " · " + targetGroup.subGroup : ""}）`);
+        const tagLabel = (targetGroup.tagId && tagsById.get(targetGroup.tagId)?.name) || targetGroup.subGroup || "";
+        if (onToast) onToast(`已自动合并同日同组（${targetGroup.date}${tagLabel ? " · " + tagLabel : ""}）`);
       } else {
         // group dropped onto group — interpret as reorder before target group
         const idx = schedule.groups.findIndex((g) => g.id === targetGroupId);
@@ -238,7 +252,19 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
     } else {
       const groupData = e.dataTransfer.getData("application/x-group");
       if (groupData) {
-        dispatch({ type: "GROUP_REORDER", fromId: groupData, toIndex: insertIdx });
+        const fromGroup = schedule.groups.find((g) => g.id === groupData);
+        const prevGroup = insertIdx > 0 ? schedule.groups[insertIdx - 1] : null;
+        const nextGroup = insertIdx < schedule.groups.length ? schedule.groups[insertIdx] : null;
+        const mergeTarget = [nextGroup, prevGroup].find(
+          (cand) => cand && cand.id !== groupData && !cand.archived && !cand.completed && isSameDateAndTag(fromGroup, cand)
+        );
+        if (mergeTarget) {
+          dispatch({ type: "GROUP_MERGE_INTO", fromId: groupData, targetId: mergeTarget.id });
+          const tagLabel = (mergeTarget.tagId && tagsById.get(mergeTarget.tagId)?.name) || mergeTarget.subGroup || "";
+          if (onToast) onToast(`已自动合并同日同组（${mergeTarget.date}${tagLabel ? " · " + tagLabel : ""}）`);
+        } else {
+          dispatch({ type: "GROUP_REORDER", fromId: groupData, toIndex: insertIdx });
+        }
       }
     }
     onDragEnd();
@@ -1120,6 +1146,7 @@ function BigPlanTable({
           dropBelow ? "drop-below" : "",
         ].filter(Boolean).join(" ")}
         onDragOver={(e) => {
+          if (e.dataTransfer.types && Array.from(e.dataTransfer.types).includes("application/x-group")) return;
           e.preventDefault();
           const rect = e.currentTarget.getBoundingClientRect();
           const isAbove = (e.clientY - rect.top) < rect.height / 2;

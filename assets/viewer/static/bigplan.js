@@ -177,6 +177,22 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
     setDragOverGroup(null);
     setDragOverInsertIdx(null);
   };
+  const isSameDateAndTag = (a, b) => {
+    if (!a || !b || !a.date || a.date !== b.date) return false;
+    const keyOf = (g) => {
+      if (g.tagId) {
+        const t = tagsById.get(g.tagId);
+        return t ? `id:${g.tagId}|name:${t.name}` : `id:${g.tagId}`;
+      }
+      return g.subGroup ? `name:${g.subGroup}` : "";
+    };
+    const ka = keyOf(a);
+    const kb = keyOf(b);
+    if (ka === kb) return true;
+    const na = a.tagId && tagsById.get(a.tagId)?.name || a.subGroup || "";
+    const nb = b.tagId && tagsById.get(b.tagId)?.name || b.subGroup || "";
+    return na === nb;
+  };
   const onGroupDrop = (e, targetGroupId) => {
     e.preventDefault();
     const data = e.dataTransfer.getData("application/x-scenes");
@@ -190,11 +206,10 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
     if (groupData && groupData !== targetGroupId) {
       const fromGroup = schedule.groups.find((g) => g.id === groupData);
       const targetGroup = schedule.groups.find((g) => g.id === targetGroupId);
-      const sameDate = !!(fromGroup && targetGroup && fromGroup.date && fromGroup.date === targetGroup.date);
-      const sameSubGroup = !!(fromGroup && targetGroup && (fromGroup.tagId || "") === (targetGroup.tagId || "") && (fromGroup.subGroup || "") === (targetGroup.subGroup || ""));
-      if (sameDate && sameSubGroup) {
+      if (isSameDateAndTag(fromGroup, targetGroup)) {
         dispatch({ type: "GROUP_MERGE_INTO", fromId: groupData, targetId: targetGroupId });
-        if (onToast) onToast(`\u5DF2\u81EA\u52A8\u5408\u5E76\u540C\u65E5\u540C\u7EC4\uFF08${targetGroup.date}${targetGroup.subGroup ? " \xB7 " + targetGroup.subGroup : ""}\uFF09`);
+        const tagLabel = targetGroup.tagId && tagsById.get(targetGroup.tagId)?.name || targetGroup.subGroup || "";
+        if (onToast) onToast(`\u5DF2\u81EA\u52A8\u5408\u5E76\u540C\u65E5\u540C\u7EC4\uFF08${targetGroup.date}${tagLabel ? " \xB7 " + tagLabel : ""}\uFF09`);
       } else {
         const idx = schedule.groups.findIndex((g) => g.id === targetGroupId);
         if (idx >= 0) {
@@ -214,7 +229,19 @@ function BigPlanView({ master, schedule, roleSchedule, profile, dispatch, onShow
     } else {
       const groupData = e.dataTransfer.getData("application/x-group");
       if (groupData) {
-        dispatch({ type: "GROUP_REORDER", fromId: groupData, toIndex: insertIdx });
+        const fromGroup = schedule.groups.find((g) => g.id === groupData);
+        const prevGroup = insertIdx > 0 ? schedule.groups[insertIdx - 1] : null;
+        const nextGroup = insertIdx < schedule.groups.length ? schedule.groups[insertIdx] : null;
+        const mergeTarget = [nextGroup, prevGroup].find(
+          (cand) => cand && cand.id !== groupData && !cand.archived && !cand.completed && isSameDateAndTag(fromGroup, cand)
+        );
+        if (mergeTarget) {
+          dispatch({ type: "GROUP_MERGE_INTO", fromId: groupData, targetId: mergeTarget.id });
+          const tagLabel = mergeTarget.tagId && tagsById.get(mergeTarget.tagId)?.name || mergeTarget.subGroup || "";
+          if (onToast) onToast(`\u5DF2\u81EA\u52A8\u5408\u5E76\u540C\u65E5\u540C\u7EC4\uFF08${mergeTarget.date}${tagLabel ? " \xB7 " + tagLabel : ""}\uFF09`);
+        } else {
+          dispatch({ type: "GROUP_REORDER", fromId: groupData, toIndex: insertIdx });
+        }
       }
     }
     onDragEnd();
@@ -1085,6 +1112,7 @@ function BigPlanTable({
           dropBelow ? "drop-below" : ""
         ].filter(Boolean).join(" "),
         onDragOver: (e) => {
+          if (e.dataTransfer.types && Array.from(e.dataTransfer.types).includes("application/x-group")) return;
           e.preventDefault();
           const rect = e.currentTarget.getBoundingClientRect();
           const isAbove = e.clientY - rect.top < rect.height / 2;

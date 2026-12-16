@@ -934,6 +934,8 @@ function reducer(state, action) {
         id: newDraftId(),
         date: prevDate ? nextDate(prevDate) : null,
         note: "",
+        tagId: null,
+        subGroup: "",
         sceneIds: [],
       };
       groups.splice(at, 0, newGroup);
@@ -958,6 +960,8 @@ function reducer(state, action) {
           id: newDraftId(),
           date: lastDate,
           note: "",
+          tagId: null,
+          subGroup: "",
           sceneIds: [],
         });
       }
@@ -1006,6 +1010,8 @@ function reducer(state, action) {
           id: newDraftId(),
           date: lastDate,
           note: "",
+          tagId: null,
+          subGroup: "",
           sceneIds: [],
         });
       }
@@ -1027,6 +1033,8 @@ function reducer(state, action) {
         id: newDraftId(),
         date: insertDate || null,
         note: "",
+        tagId: null,
+        subGroup: "",
         sceneIds: [...sceneIds],
       };
       const at = Math.max(0, Math.min(insertIdx, groups.length));
@@ -1065,9 +1073,10 @@ function reducer(state, action) {
       const groups = next.schedule.groups.map((g) => {
         if (g.id !== groupId) return g;
         const updated = { ...g, ...patch };
-        // if date is set, sync id to date (unless already a real date id)
+        // if date is set, sync id to date (without stacking multiple date:: prefixes)
         if ("date" in patch && patch.date) {
-          updated.id = patch.date + "::" + g.id; // unique id keeping date
+          const baseId = String(g.id || "").replace(/^(\d{4}-\d{2}-\d{2}::)+/, "");
+          updated.id = patch.date + "::" + baseId;
         }
         // 当改了 tagId 时,把 subGroup 同步为 tag.name (方便通告生成读取)
         if ("tagId" in patch) {

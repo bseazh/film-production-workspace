@@ -793,6 +793,8 @@ function reducer(state, action) {
         id: newDraftId(),
         date: prevDate ? nextDate(prevDate) : null,
         note: "",
+        tagId: null,
+        subGroup: "",
         sceneIds: []
       };
       groups.splice(at, 0, newGroup);
@@ -817,6 +819,8 @@ function reducer(state, action) {
           id: newDraftId(),
           date: lastDate,
           note: "",
+          tagId: null,
+          subGroup: "",
           sceneIds: []
         });
       }
@@ -869,6 +873,8 @@ function reducer(state, action) {
           id: newDraftId(),
           date: lastDate,
           note: "",
+          tagId: null,
+          subGroup: "",
           sceneIds: []
         });
       }
@@ -886,6 +892,8 @@ function reducer(state, action) {
         id: newDraftId(),
         date: insertDate || null,
         note: "",
+        tagId: null,
+        subGroup: "",
         sceneIds: [...sceneIds]
       };
       const at = Math.max(0, Math.min(insertIdx, groups.length));
@@ -924,7 +932,8 @@ function reducer(state, action) {
         if (g.id !== groupId) return g;
         const updated = { ...g, ...patch };
         if ("date" in patch && patch.date) {
-          updated.id = patch.date + "::" + g.id;
+          const baseId = String(g.id || "").replace(/^(\d{4}-\d{2}-\d{2}::)+/, "");
+          updated.id = patch.date + "::" + baseId;
         }
         if ("tagId" in patch) {
           const tag = patch.tagId ? tagMap.get(patch.tagId) : null;
